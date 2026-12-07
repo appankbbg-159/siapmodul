@@ -1337,8 +1337,28 @@
             </select>
           </div>
         </div>
+        <div class="grid-2" style="gap:10px; margin-top:10px; align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="genSintaks">4. Model &amp; Sintaks Pembelajaran Deep Learning</label>
+            <select id="genSintaks">
+              <option value="pbl">Problem Based Learning (PBL — 5 Sintaks)</option>
+              <option value="pjbl">Project Based Learning (PjBL — 6 Sintaks)</option>
+              <option value="discovery">Discovery Learning (6 Sintaks)</option>
+              <option value="gbl">Game-Based Learning (5 Sintaks)</option>
+              <option value="sas">Metode SAS Literasi Awal Fase A (4 Sintaks)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="genJmlPertemuan">5. Jumlah Pertemuan</label>
+            <select id="genJmlPertemuan">
+              <option value="1">1 Pertemuan (2 x 35 Menit)</option>
+              <option value="2" selected>2 Pertemuan (4 x 35 Menit)</option>
+              <option value="3">3 Pertemuan (6 x 35 Menit)</option>
+            </select>
+          </div>
+        </div>
         <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <span style="font-size:12px; color:#1e3a8a;">Otomatis menyusun langkah 8-3-3-4, aturan permainan ramah anak, dan <em>scaffolding</em> siswa kemampuan rendah.</span>
+          <span style="font-size:12px; color:#1e3a8a;">Otomatis menyusun sintaks model, rincian per pertemuan, permainan ramah anak, dan <em>scaffolding</em> siswa rendah.</span>
           <button type="button" class="btn btn-emerald btn-sm" id="btnGenerateModul">Generate Modul Otomatis</button>
         </div>
       </div>
@@ -1416,22 +1436,46 @@
       <!-- C. Pengalaman Belajar -->
       <div id="m-pengalaman" class="subpanel">
         <div class="callout callout-violet">
-          <strong>3 Prinsip Pembelajaran Mendalam:</strong> Pastikan setiap tahap terasa <strong>Berkesadaran</strong> (siswa hadir utuh &amp; fokus), <strong>Bermakna</strong> (terhubung dengan hidup sehari-hari anak), dan <strong>Menggembirakan</strong> (bermain, bernyanyi, bergerak tanpa tekanan).
+          <strong>Sintaks &amp; 3 Prinsip Pembelajaran Mendalam:</strong> Setiap pertemuan memadukan <strong>Sintaks Model Pembelajaran</strong> ke dalam tahap <strong>Memahami – Mengaplikasi – Merefleksi</strong> yang Berkesadaran, Bermakna, dan Menggembirakan.
         </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="pertemuanTabsWrap"></div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnAddPertemuan">+ Tambah Pertemuan</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" id="btnDelPertemuan">Hapus Pertemuan</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="form-group">
+            <label for="pertSubJudul">Fokus Pertemuan Ini</label>
+            <input type="text" id="pertSubJudul" placeholder="Contoh: Pertemuan 1 — Pengenalan Konsep">
+          </div>
+          <div class="form-group">
+            <label for="pertAlokasi">Durasi Pertemuan Ini</label>
+            <input type="text" id="pertAlokasi" placeholder="2 x 35 Menit">
+          </div>
+          <div class="form-group">
+            <label for="pertSintaks">Sintaks Model pada Pertemuan Ini</label>
+            <input type="text" id="pertSintaks" placeholder="Contoh: Problem Based Learning (5 Sintaks)">
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="modAwal">1. Kegiatan Awal (10–15 Menit) — Berkesadaran &amp; Menggembirakan</label>
           <textarea id="modAwal" rows="4"></textarea>
         </div>
         <div class="form-group">
-          <label for="modMemahami">2a. Kegiatan Inti: Tahap MEMAHAMI — Membangun Konsep Dasar</label>
-          <textarea id="modMemahami" rows="4"></textarea>
+          <label for="modMemahami">2a. Kegiatan Inti: Tahap MEMAHAMI (Sintaks Awal &amp; Konsep)</label>
+          <textarea id="modMemahami" rows="5"></textarea>
         </div>
         <div class="form-group">
-          <label for="modMengaplikasi">2b. Kegiatan Inti: Tahap MENGAPLIKASI — Praktik Kontekstual &amp; Kolaborasi</label>
-          <textarea id="modMengaplikasi" rows="4"></textarea>
+          <label for="modMengaplikasi">2b. Kegiatan Inti: Tahap MENGAPLIKASI (Sintaks Inti &amp; Permainan)</label>
+          <textarea id="modMengaplikasi" rows="5"></textarea>
         </div>
         <div class="form-group">
-          <label for="modMerefleksi">2c. Kegiatan Inti: Tahap MEREFLEKSI &amp; Penutup (10 Menit)</label>
+          <label for="modMerefleksi">2c. Kegiatan Inti: Tahap MEREFLEKSI &amp; Penutup (Sintaks Akhir)</label>
           <textarea id="modMerefleksi" rows="4"></textarea>
         </div>
       </div>
@@ -2243,6 +2287,7 @@
     });
     document.getElementById('selKktpMode').value = state.kktpMode || 'rubrik';
     document.getElementById('badgeMapelCp').textContent = MAPEL_NAMES[state.identitas.mapel] || state.identitas.mapel;
+    renderPertemuanEditor();
   }
 
   fieldBindings.forEach(([id, , setter]) => {
@@ -3342,10 +3387,19 @@
         <tr><th>Tujuan Pembelajaran</th><td>${nl2br(m.tpPilihan)}</td></tr>
         <tr><th>Kerangka Pembelajaran (4P)</th><td><strong>Praktik Pedagogis:</strong> ${escapeHtml(m.model)}<br><strong>Lintas Disiplin:</strong> ${escapeHtml(m.lintas)}<br><strong>Kemitraan:</strong> ${escapeHtml(m.kemitraan)}<br><strong>Lingkungan:</strong> ${escapeHtml(m.lingkungan)}<br><strong>Digital / Luring:</strong> ${escapeHtml(m.digital)}</td></tr>
         <tr><th>Pertanyaan Pemantik</th><td>${nl2br(m.pemantik)}</td></tr>
-        <tr><th>Kegiatan Awal (Berkesadaran &amp; Menggembirakan)</th><td>${nl2br(m.awal)}</td></tr>
-        <tr><th>Inti 1 — Memahami</th><td>${nl2br(m.memahami)}</td></tr>
-        <tr><th>Inti 2 — Mengaplikasi</th><td>${nl2br(m.mengaplikasi)}</td></tr>
-        <tr><th>Inti 3 — Merefleksi &amp; Penutup</th><td>${nl2br(m.merefleksi)}</td></tr>
+        <tr><th colspan="2" style="background:#e0f2fe; text-align:left;">Rincian Pengalaman Belajar &amp; Sintaks per Pertemuan</th></tr>
+        ${(getPertemuanList()).map((pt, pIdx) => `
+          <tr>
+            <th style="width:26%; background:#f8fafc;">Pertemuan ${pIdx + 1}<br><span style="font-weight:normal; font-size:9.5pt;">${escapeHtml(pt.alokasi || '2 x 35 Menit')}<br><em>${escapeHtml(pt.sintaks || m.model)}</em></span></th>
+            <td>
+              <strong>Fokus: ${escapeHtml(pt.judul || m.judul)}</strong><br><br>
+              <strong>1. Kegiatan Awal (Berkesadaran &amp; Menggembirakan):</strong><br>${nl2br(pt.awal)}<br><br>
+              <strong>2a. Inti — MEMAHAMI:</strong><br>${nl2br(pt.memahami)}<br><br>
+              <strong>2b. Inti — MENGAPLIKASI:</strong><br>${nl2br(pt.mengaplikasi)}<br><br>
+              <strong>2c. Inti — MEREFLEKSI &amp; Penutup:</strong><br>${nl2br(pt.merefleksi)}
+            </td>
+          </tr>
+        `).join('')}
         <tr><th>Diferensiasi &amp; Scaffolding Siswa Kemampuan Rendah</th><td><strong>Konten:</strong> ${nl2br(m.difKonten)}<br><strong>Proses:</strong> ${nl2br(m.difProses)}<br><strong>Produk:</strong> ${nl2br(m.difProduk)}</td></tr>
         <tr><th>LKPD Berdiferensiasi (3 Tingkat)</th><td><strong>Level A (Perlu Bimbingan):</strong> ${nl2br(m.lkpdA)}<br><strong>Level B (Reguler):</strong> ${nl2br(m.lkpdB)}<br><strong>Level C (Mahir):</strong> ${nl2br(m.lkpdC)}</td></tr>
         <tr><th>Asesmen &amp; Tindak Lanjut</th><td><strong>Awal:</strong> ${nl2br(m.asesAwal)}<br><strong>Formatif:</strong> ${nl2br(m.asesFormatif)}<br><strong>Sumatif &amp; Remedial:</strong> ${nl2br(m.asesSumatif)}</td></tr>
@@ -3495,6 +3549,135 @@
       .replace(/"/g, '&quot;');
   }
 
+  const SINTAKS_BANK = {
+    pbl: {
+      nama: 'Problem Based Learning (PBL)',
+      memahami: (topik, ke) => `[Sintaks 1 — Orientasi Masalah]: Guru menyajikan masalah nyata sehari-hari tentang "${topik}" (Bermakna) melalui cerita bergambar/benda konkret.\n[Sintaks 2 — Mengorganisasi Belajar]: Siswa dibagi ke kelompok kecil heterogen sesuai hasil asesmen awal, memastikan siswa berkemampuan rendah mendapat pasangan tutor sebaya.`,
+      mengaplikasi: (topik, game) => `[Sintaks 3 — Membimbing Penyelidikan]: Kelompok mengeksplorasi "${topik}" lewat ${game.inti} Guru mendampingi langsung kelompok perlu bimbingan.\n[Sintaks 4 — Mengembangkan & Menyajikan Hasil]: Tiap kelompok menunjukkan hasil temuan/pengerjaan secara lisan atau menempel kartu di papan kelas.`,
+      merefleksi: (topik) => `[Sintaks 5 — Menganalisis & Evaluasi]: Guru dan siswa membahas bersama jawaban yang tepat tentang "${topik}", mengapresiasi usaha tiap anak, lalu siswa menempel stiker perasaan dan doa penutup.`
+    },
+    pjbl: {
+      nama: 'Project Based Learning (PjBL)',
+      memahami: (topik) => `[Sintaks 1 — Pertanyaan Mendasar]: Guru memantik rasa ingin tahu anak tentang "${topik}" dengan benda nyata.\n[Sintaks 2 — Mendesain Perencanaan Proyek]: Siswa bersama guru memilih alat/bahan aman dan menyepakati langkah pembuatan karya sederhana.\n[Sintaks 3 — Menyusun Jadwal]: Guru memandu pembagian waktu kerja yang nyaman dengan jeda gerak.`,
+      mengaplikasi: (topik, game) => `[Sintaks 4 — Memonitor Keaktifan & Proyek]: Siswa berkarya memadukan ${game.inti} Guru membantu siswa yang motorik halusnya masih kaku.\n[Sintaks 5 — Menguji Hasil / Pameran Mini]: Siswa memajang hasil karyanya di meja kelompok dan menceritakan 1–2 kalimat tentang karyanya.`,
+      merefleksi: (topik) => `[Sintaks 6 — Evaluasi Pengalaman Belajar]: Siswa berkeliling memberi stiker bintang pada karya teman, menceritakan bagian paling seru saat belajar "${topik}", dan menutup dengan doa.`
+    },
+    discovery: {
+      nama: 'Discovery Learning',
+      memahami: (topik) => `[Sintaks 1 — Pemberian Rangsangan (Stimulation)]: Guru menunjukkan gambar/benda kejutan terkait "${topik}" (Menggembirakan).\n[Sintaks 2 — Identifikasi Masalah]: Siswa diajak menebak dan bertanya hal apa yang ingin mereka ketahui.`,
+      mengaplikasi: (topik, game) => `[Sintaks 3 — Pengumpulan Data]: Melalui ${game.inti} siswa mengumpulkan fakta sederhana.\n[Sintaks 4 — Pengolahan Data & Sintaks 5 — Pembuktian]: Siswa mencocokkan hasil temuannya dengan benda konkret atau kartu contoh bersama guru.`,
+      merefleksi: (topik) => `[Sintaks 6 — Menarik Simpulan (Generalization)]: Siswa menyimpulkan konsep inti "${topik}" dengan bahasa anak sendiri, melakukan refleksi stiker senyum, dan doa penutup.`
+    },
+    gbl: {
+      nama: 'Game-Based Learning',
+      memahami: (topik) => `[Sintaks 1 — Pengenalan Konsep Dasar]: Guru mengenalkan ide pokok "${topik}" dengan peragaan konkret selama 10 menit.\n[Sintaks 2 — Penjelasan Aturan Permainan]: Guru memperagakan aturan main satu langkah demi satu langkah agar dipahami semua siswa termasuk yang belum lancar membaca.`,
+      mengaplikasi: (topik, game) => `[Sintaks 3 — Bermain Terstruktur]: ${game.inti}\n[Sintaks 4 — Tantangan Berdiferensiasi]: Siswa mendapat kartu tantangan sesuai level kesiapannya (Level A dengan gambar/benda konkret, Level B reguler, Level C pengayaan).`,
+      merefleksi: (topik) => `[Sintaks 5 — Umpan Balik, Apresiasi & Refleksi]: Guru membahas temuan dari permainan "${topik}", memberi bintang usaha untuk semua tim, dan refleksi perasaan anak.`
+    },
+    sas: {
+      nama: 'Metode SAS (Struktural Analitik Sintetik)',
+      memahami: (topik) => `[Sintaks 1 — Struktur (Keseluruhan)]: Guru menampilkan gambar besar & kalimat/konsep utuh tentang "${topik}" sambil membacakannya bersama-sama.\n[Sintaks 2 — Analisis (Mengurai)]: Guru mengurai kalimat/konsep menjadi bagian lebih kecil (kata -> suku kata / satuan kecil).`,
+      mengaplikasi: (topik, game) => `[Sintaks 3 — Sintesis (Menyusun Kembali)]: Siswa menyusun ulang bagian-bagian tersebut menjadi utuh melalui ${game.inti} Guru mendampingi khusus siswa pra-membaca/pra-hitung.`,
+      merefleksi: (topik) => `[Sintaks 4 — Penguatan & Refleksi]: Siswa membacakan/menyebutkan hasil susunannya dengan percaya diri, menempel stiker refleksi, dan doa penutup.`
+    }
+  };
+
+  let activePertemuanIdx = 0;
+
+  function getPertemuanList() {
+    if (!Array.isArray(state.modul.pertemuanList) || state.modul.pertemuanList.length === 0) {
+      state.modul.pertemuanList = [{
+        judul: state.modul.judul || 'Pertemuan 1',
+        alokasi: state.modul.alokasi || '2 x 35 Menit',
+        sintaks: state.modul.model || 'Pembelajaran Mendalam (8-3-3-4)',
+        awal: state.modul.awal || '',
+        memahami: state.modul.memahami || '',
+        mengaplikasi: state.modul.mengaplikasi || '',
+        merefleksi: state.modul.merefleksi || ''
+      }];
+    }
+    if (activePertemuanIdx >= state.modul.pertemuanList.length) activePertemuanIdx = 0;
+    return state.modul.pertemuanList;
+  }
+
+  function renderPertemuanEditor() {
+    const list = getPertemuanList();
+    const wrap = document.getElementById('pertemuanTabsWrap');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    list.forEach((_, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'subtab-btn' + (idx === activePertemuanIdx ? ' active' : '');
+      b.textContent = 'Pertemuan ' + (idx + 1);
+      b.addEventListener('click', () => {
+        activePertemuanIdx = idx;
+        renderPertemuanEditor();
+      });
+      wrap.appendChild(b);
+    });
+    const cur = list[activePertemuanIdx];
+    document.getElementById('pertSubJudul').value = cur.judul || '';
+    document.getElementById('pertAlokasi').value = cur.alokasi || '2 x 35 Menit';
+    document.getElementById('pertSintaks').value = cur.sintaks || '';
+    document.getElementById('modAwal').value = cur.awal || '';
+    document.getElementById('modMemahami').value = cur.memahami || '';
+    document.getElementById('modMengaplikasi').value = cur.mengaplikasi || '';
+    document.getElementById('modMerefleksi').value = cur.merefleksi || '';
+    document.getElementById('btnDelPertemuan').disabled = list.length <= 1;
+  }
+
+  ['pertSubJudul', 'pertAlokasi', 'pertSintaks', 'modAwal', 'modMemahami', 'modMengaplikasi', 'modMerefleksi'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const list = getPertemuanList();
+      const cur = list[activePertemuanIdx];
+      if (id === 'pertSubJudul') cur.judul = el.value;
+      if (id === 'pertAlokasi') cur.alokasi = el.value;
+      if (id === 'pertSintaks') cur.sintaks = el.value;
+      if (id === 'modAwal') cur.awal = el.value;
+      if (id === 'modMemahami') cur.memahami = el.value;
+      if (id === 'modMengaplikasi') cur.mengaplikasi = el.value;
+      if (id === 'modMerefleksi') cur.merefleksi = el.value;
+      if (activePertemuanIdx === 0) {
+        state.modul.awal = cur.awal;
+        state.modul.memahami = cur.memahami;
+        state.modul.mengaplikasi = cur.mengaplikasi;
+        state.modul.merefleksi = cur.merefleksi;
+      }
+      saveState();
+    });
+  });
+
+  document.getElementById('btnAddPertemuan').addEventListener('click', () => {
+    const list = getPertemuanList();
+    const n = list.length + 1;
+    list.push({
+      judul: `Pertemuan ${n} — Pendalaman & Aplikasi ${state.modul.judul || ''}`.trim(),
+      alokasi: '2 x 35 Menit',
+      sintaks: list[0].sintaks || state.modul.model || '',
+      awal: '1. Berkesadaran: Doa, sapaan hangat, dan mengulas singkat materi pertemuan sebelumnya.\n2. Menggembirakan: Tebak cepat 2 menit.',
+      memahami: '1. Penguatan konsep dan tanya jawab bagian yang masih sulit pada pertemuan sebelumnya.',
+      mengaplikasi: '1. Praktik lanjutan / permainan kelompok dan pengerjaan LKPD sesuai level kesiapan.',
+      merefleksi: '1. Refleksi capaian belajar, penguatan untuk siswa perlu bimbingan, dan doa penutup.'
+    });
+    activePertemuanIdx = list.length - 1;
+    saveState();
+    renderPertemuanEditor();
+    showToast(`Pertemuan ${n} ditambahkan.`);
+  });
+
+  document.getElementById('btnDelPertemuan').addEventListener('click', () => {
+    const list = getPertemuanList();
+    if (list.length <= 1) return;
+    list.splice(activePertemuanIdx, 1);
+    activePertemuanIdx = Math.max(0, activePertemuanIdx - 1);
+    saveState();
+    renderPertemuanEditor();
+    showToast('Pertemuan dihapus.');
+  });
+
   const GAME_BANK = {
     kartu_suku: {
       nama: 'Berburu Kartu Suku Kata & Gambar',
@@ -3587,7 +3770,10 @@
     const tpIdx = document.getElementById('genSelectTp').value;
     const customTopik = document.getElementById('genTopik').value.trim();
     const gameKey = document.getElementById('genGame').value;
+    const sintaksKey = document.getElementById('genSintaks').value;
+    const jmlPert = parseInt(document.getElementById('genJmlPertemuan').value || '2', 10);
     const game = GAME_BANK[gameKey] || GAME_BANK.kartu_suku;
+    const sintaks = SINTAKS_BANK[sintaksKey] || SINTAKS_BANK.pbl;
     const selectedTp = (tpIdx !== '' && state.tps[tpIdx]) ? state.tps[tpIdx] : null;
     const topik = customTopik || (selectedTp ? selectedTp.materi : state.modul.judul) || 'Topik Pembelajaran Fase A';
     const mapelName = MAPEL_NAMES[state.identitas.mapel] || state.identitas.mapel;
@@ -3595,34 +3781,47 @@
     const totalSiswa = (state.siswa.rendah || 0) + (state.siswa.sedang || 0) + (state.siswa.mahir || 0);
     const hambatanStr = state.siswa.hambatan.length ? state.siswa.hambatan.join(', ') : 'butuh pendampingan bertahap';
 
-    state.modul.judul = `${topik} melalui Permainan ${game.nama}`;
-    state.modul.alokasi = '2 x 35 Menit (1 Pertemuan)';
-    state.modul.model = game.model;
+    state.modul.judul = `${topik} melalui ${game.nama}`;
+    state.modul.alokasi = `${jmlPert * 2} x 35 Menit (${jmlPert} Pertemuan)`;
+    state.modul.model = `${sintaks.nama} + ${game.model}`;
     state.modul.kesiapan = `Dari ${totalSiswa} siswa di Kelas ${kls}: ${state.siswa.rendah} siswa berada pada tahap Perlu Bimbingan/Rendah (${hambatanStr}), ${state.siswa.sedang} siswa Berkembang/Reguler, dan ${state.siswa.mahir} siswa Mahir. ${state.siswa.catatan}`;
-    state.modul.karakterMateri = `Materi esensial ${mapelName} Kelas ${kls} tentang "${topik}" yang dipadukan dengan aktivitas bermain terstruktur (${game.nama}) agar konkret dan mudah dipahami anak Fase A.`;
+    state.modul.karakterMateri = `Materi esensial ${mapelName} Kelas ${kls} tentang "${topik}" menggunakan sintaks ${sintaks.nama} yang dipadukan dengan permainan ${game.nama}.`;
     state.modul.dimensi = selectedTp && selectedTp.dimensi && selectedTp.dimensi.length
       ? selectedTp.dimensi.slice(0, 3)
       : ['Penalaran Kritis', 'Kolaborasi', 'Kemandirian'];
     state.modul.tpPilihan = selectedTp
       ? `${selectedTp.kode}: ${selectedTp.rumusan}`
-      : `Peserta didik mampu memahami dan mempraktikkan konsep "${topik}" melalui permainan ${game.nama} secara aktif dan gembira.`;
+      : `Peserta didik mampu memahami dan mempraktikkan konsep "${topik}" melalui ${sintaks.nama} dan permainan ${game.nama}.`;
     state.modul.lintas = `Bahasa Indonesia (menyimak instruksi & bercerita lisan) dan Pendidikan Pancasila (sportivitas, antre, dan kerja sama saat bermain).`;
-    state.modul.pemantik = `Pernahkah kamu melihat atau mencoba hal tentang "${topik}" di rumah? Yuk kita pecahkan bersama lewat permainan ${game.nama} hari ini!`;
+    state.modul.pemantik = `Pernahkah kamu melihat atau mencoba hal tentang "${topik}" di rumah? Yuk kita pecahkan bersama lewat ${game.nama} hari ini!`;
     state.modul.kemitraan = `Kerja sama berpasangan/kelompok kecil di kelas (tutor sebaya) serta penguatan singkat 5 menit bersama orang tua di rumah.`;
     state.modul.lingkungan = `Penataan ruang kelas yang aman dan fleksibel untuk bergerak, dilengkapi pojok media permainan dan suasana bebas takut salah.`;
     state.modul.digital = `Luring Utama: ${game.media} Jika tersedia proyektor/audio, dapat ditambah lagu pengiring atau gambar pemantik.`;
-    state.modul.awal = `1. Berkesadaran: Guru menyapa hangat, berdoa bersama, mengecek perasaan siswa, dan mengajak latihan fokus napas/tepuk tenang.
-2. Menggembirakan: Ice breaking singkat yang berkaitan dengan "${topik}" agar anak antusias.
-3. Asesmen Awal Cepat: Tanya jawab lisan 2 menit untuk mengecek pengetahuan awal dan memetakan kelompok pendampingan.`;
-    state.modul.memahami = `1. Guru mengenalkan konsep inti "${topik}" menggunakan benda nyata/gambar besar (Bermakna).
-2. Siswa mengamati contoh konkret dan menirukan/menyebutkan kembali bagian penting secara bertahap.
-3. Guru menjelaskan aturan main "${game.nama}" dengan peragaan langsung satu langkah demi satu langkah.`;
-    state.modul.mengaplikasi = `1. ${game.inti}
-2. Siswa bekerja dalam kelompok heterogen atau stasiun bermain sambil saling membantu (Kolaborasi).
-3. Guru berkeliling mendampingi khusus kelompok siswa berkemampuan rendah agar tetap terlibat aktif dan berhasil menyelesaikan tantangan.`;
-    state.modul.merefleksi = `1. Siswa bersama guru merangkum apa yang baru saja dipelajari tentang "${topik}".
-2. Refleksi perasaan: Siswa menunjukkan jempol/stiker senyum tentang bagian permainan yang paling disukai dan hal yang masih perlu dibantu.
-3. Apresiasi usaha setiap anak dan doa penutup.`;
+
+    const pList = [];
+    for (let i = 1; i <= jmlPert; i++) {
+      const fokus = i === 1
+        ? `Pengenalan Konsep "${topik}"`
+        : (i === 2 ? `Pendalaman & Praktik Permainan "${topik}"` : `Pemantapan, Unjuk Karya & Asesmen "${topik}"`);
+      pList.push({
+        judul: fokus,
+        alokasi: '2 x 35 Menit',
+        sintaks: sintaks.nama,
+        awal: i === 1
+          ? `1. Berkesadaran: Guru menyapa hangat, berdoa bersama, mengecek emosi anak, dan mengajak latihan fokus napas.\n2. Menggembirakan: Ice breaking singkat tentang "${topik}".\n3. Asesmen Awal Cepat: Tanya jawab lisan 2 menit untuk memetakan kelompok pendampingan.`
+          : `1. Berkesadaran: Doa, menyapa hangat, dan mengulas kembali pengalaman belajar pertemuan ${i - 1}.\n2. Menggembirakan: Kuis tebak cepat 2 menit tentang "${topik}".`,
+        memahami: sintaks.memahami(topik, i),
+        mengaplikasi: sintaks.mengaplikasi(topik, game),
+        merefleksi: sintaks.merefleksi(topik)
+      });
+    }
+    state.modul.pertemuanList = pList;
+    activePertemuanIdx = 0;
+    state.modul.awal = pList[0].awal;
+    state.modul.memahami = pList[0].memahami;
+    state.modul.mengaplikasi = pList[0].mengaplikasi;
+    state.modul.merefleksi = pList[0].merefleksi;
+
     state.modul.difKonten = `${game.rendah} Materi disajikan dalam potongan kecil dengan bantuan visual besar/benda konkret.`;
     state.modul.difProses = `Guru memberikan pendampingan langsung pada kelompok perlu bimbingan dengan instruksi satu per satu, tempo lebih lambat, dan pasangan tutor sebaya.`;
     state.modul.difProduk = `Siswa berkemampuan rendah diperbolehkan menunjukkan pemahaman lewat lisan, menunjuk gambar, atau memperagakan langsung tanpa tuntutan menulis panjang.`;
@@ -3632,16 +3831,15 @@
     state.modul.asesAwal = `Observasi lisan singkat di awal kelas untuk mengenali siswa yang belum menguasai prasyarat "${topik}".`;
     state.modul.asesFormatif = `Ceklis observasi keaktifan, pemahaman konsep dasar, dan sportivitas selama permainan ${game.nama} berlangsung.`;
     state.modul.asesSumatif = `Unjuk kerja permainan & LKPD berdiferensiasi (Level A/B/C). Tindak lanjut: Siswa kategori Perlu Bimbingan (0–40%) mengikuti penguatan 10 menit dengan media permainan konkret.`;
-    state.modul.refleksiGuru = `Apakah permainan ${game.nama} efektif membantu siswa berkemampuan rendah memahami "${topik}" dengan gembira?`;
+    state.modul.refleksiGuru = `Apakah sintaks ${sintaks.nama} dan permainan ${game.nama} efektif membantu siswa berkemampuan rendah memahami "${topik}" dengan gembira?`;
 
+    syncLkpdFromModul(true);
     saveState();
     syncInputsFromState();
-    updateContextPill();
     renderDimensiChips();
     renderPrintPreview();
-    syncLkpdFromModul(true);
     autoSaveHistorySnapshot('Generate Modul');
-    showToast('Modul Ajar + Permainan Edukatif berhasil di-generate!');
+    showToast(`Modul Ajar (${jmlPert} Pertemuan, ${sintaks.nama}) berhasil di-generate!`);
   });
 
   function syncLkpdFromModul(forceOverwrite) {
