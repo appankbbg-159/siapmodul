@@ -1458,7 +1458,17 @@
           </div>
           <div class="form-group">
             <label for="pertSintaks">Sintaks Model pada Pertemuan Ini</label>
-            <input type="text" id="pertSintaks" placeholder="Contoh: Problem Based Learning (5 Sintaks)">
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="pertSintaks" placeholder="Contoh: Problem Based Learning" style="flex:1;">
+              <select id="pertSintaksSelect" style="width:auto; max-width:155px;" title="Pilih dan terapkan sintaks ke pertemuan ini">
+                <option value="">-- Terapkan Sintaks --</option>
+                <option value="pbl">PBL (5 Sintaks)</option>
+                <option value="pjbl">PjBL (6 Sintaks)</option>
+                <option value="discovery">Discovery (6 Sintaks)</option>
+                <option value="gbl">Game-Based (5 Sintaks)</option>
+                <option value="sas">Metode SAS (4 Sintaks)</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -3552,33 +3562,140 @@
   const SINTAKS_BANK = {
     pbl: {
       nama: 'Problem Based Learning (PBL)',
-      memahami: (topik, ke) => `[Sintaks 1 — Orientasi Masalah]: Guru menyajikan masalah nyata sehari-hari tentang "${topik}" (Bermakna) melalui cerita bergambar/benda konkret.\n[Sintaks 2 — Mengorganisasi Belajar]: Siswa dibagi ke kelompok kecil heterogen sesuai hasil asesmen awal, memastikan siswa berkemampuan rendah mendapat pasangan tutor sebaya.`,
-      mengaplikasi: (topik, game) => `[Sintaks 3 — Membimbing Penyelidikan]: Kelompok mengeksplorasi "${topik}" lewat ${game.inti} Guru mendampingi langsung kelompok perlu bimbingan.\n[Sintaks 4 — Mengembangkan & Menyajikan Hasil]: Tiap kelompok menunjukkan hasil temuan/pengerjaan secara lisan atau menempel kartu di papan kelas.`,
-      merefleksi: (topik) => `[Sintaks 5 — Menganalisis & Evaluasi]: Guru dan siswa membahas bersama jawaban yang tepat tentang "${topik}", mengapresiasi usaha tiap anak, lalu siswa menempel stiker perasaan dan doa penutup.`
+      forMeeting: (topik, game, pertNo, totalPert) => {
+        if (pertNo === 1) {
+          return {
+            sintaksLabel: 'PBL — Tahap 1 s.d. 3 (Orientasi & Penyelidikan Awal)',
+            memahami: `[Sintaks 1 — Orientasi Masalah]: Guru menyajikan masalah nyata sehari-hari tentang "${topik}" lewat cerita bergambar/benda konkret (Bermakna).\n[Sintaks 2 — Mengorganisasi Belajar]: Siswa dibagi ke kelompok kecil heterogen sesuai asesmen awal; siswa berkemampuan rendah ditempatkan dekat meja pendampingan guru.`,
+            mengaplikasi: `[Sintaks 3 — Membimbing Penyelidikan Awal]: Siswa mengeksplorasi contoh dasar "${topik}" menggunakan benda konkret/kartu sederhana sambil dibimbing satu langkah demi satu langkah.`,
+            merefleksi: `[Refleksi Pertemuan 1]: Siswa menyebutkan 1 hal baru yang ditemukan tentang "${topik}" dan menempel stiker perasaan di papan kelas.`
+          };
+        }
+        if (pertNo === 2 && totalPert >= 3) {
+          return {
+            sintaksLabel: 'PBL — Tahap 3 & 4 (Penyelidikan Lanjutan & Permainan)',
+            memahami: `[Review & Penguatan Konsep]: Guru mengulas cepat temuan pertemuan 1 tentang "${topik}" dengan kartu visual agar siswa berkemampuan rendah siap melanjutkan.`,
+            mengaplikasi: `[Sintaks 3 — Penyelidikan Kelompok Lanjutan]: Siswa memecahkan tantangan "${topik}" melalui ${game.inti}\n[Sintaks 4 — Mengembangkan Hasil Awal]: Kelompok menyusun hasil temuan mereka pada papan kerja/LKPD berdiferensiasi.`,
+            merefleksi: `[Refleksi Pertemuan 2]: Kelompok saling berbagi 1 strategi pemecahan masalah yang paling mudah dipahami.`
+          };
+        }
+        return {
+          sintaksLabel: totalPert === 1 ? 'PBL — Lengkap (5 Sintaks)' : `PBL — Tahap 4 & 5 (Penyajian Karya & Evaluasi)`,
+          memahami: totalPert === 1
+            ? `[Sintaks 1 — Orientasi Masalah]: Guru menyajikan masalah nyata sehari-hari tentang "${topik}" lewat cerita/benda konkret.\n[Sintaks 2 — Mengorganisasi Belajar]: Siswa dibagi dalam kelompok heterogen dengan tutor sebaya.`
+            : `[Pemantapan Konsep]: Guru memandu latihan cepat "${topik}" dan memastikan tiap kelompok siap menyajikan hasil kerja.`,
+          mengaplikasi: `[Sintaks 4 — Mengembangkan & Menyajikan Hasil Karya]: Kelompok mempraktikkan "${topik}" lewat ${game.inti} lalu mempresentasikan hasilnya secara lisan/visual (siswa pemalu boleh menunjuk kartu).`,
+          merefleksi: `[Sintaks 5 — Menganalisis & Mengevaluasi]: Guru dan siswa membahas kesimpulan "${topik}", mengerjakan asesmen formatif/sumatif ringan, serta memberi bintang apresiasi.`
+        };
+      }
     },
     pjbl: {
       nama: 'Project Based Learning (PjBL)',
-      memahami: (topik) => `[Sintaks 1 — Pertanyaan Mendasar]: Guru memantik rasa ingin tahu anak tentang "${topik}" dengan benda nyata.\n[Sintaks 2 — Mendesain Perencanaan Proyek]: Siswa bersama guru memilih alat/bahan aman dan menyepakati langkah pembuatan karya sederhana.\n[Sintaks 3 — Menyusun Jadwal]: Guru memandu pembagian waktu kerja yang nyaman dengan jeda gerak.`,
-      mengaplikasi: (topik, game) => `[Sintaks 4 — Memonitor Keaktifan & Proyek]: Siswa berkarya memadukan ${game.inti} Guru membantu siswa yang motorik halusnya masih kaku.\n[Sintaks 5 — Menguji Hasil / Pameran Mini]: Siswa memajang hasil karyanya di meja kelompok dan menceritakan 1–2 kalimat tentang karyanya.`,
-      merefleksi: (topik) => `[Sintaks 6 — Evaluasi Pengalaman Belajar]: Siswa berkeliling memberi stiker bintang pada karya teman, menceritakan bagian paling seru saat belajar "${topik}", dan menutup dengan doa.`
+      forMeeting: (topik, game, pertNo, totalPert) => {
+        if (pertNo === 1) {
+          return {
+            sintaksLabel: 'PjBL — Tahap 1 s.d. 3 (Pertanyaan, Desain & Jadwal)',
+            memahami: `[Sintaks 1 — Pertanyaan Mendasar]: Guru memantik rasa ingin tahu anak tentang "${topik}" dengan contoh karya nyata.\n[Sintaks 2 — Mendesain Perencanaan Proyek]: Siswa memilih alat/bahan aman dan mengenal langkah proyek sederhana.`,
+            mengaplikasi: `[Sintaks 3 — Menyusun Jadwal & Uji Coba Awal]: Siswa mencoba langkah pertama proyek "${topik}" dengan pendampingan langsung guru bagi siswa yang motorik halusnya masih kaku.`,
+            merefleksi: `[Refleksi Pertemuan 1]: Siswa menyimpan bahan proyek dengan rapi dan menyebutkan rencana kerja untuk pertemuan berikutnya.`
+          };
+        }
+        if (pertNo === 2 && totalPert >= 3) {
+          return {
+            sintaksLabel: 'PjBL — Tahap 4 (Pelaksanaan Proyek & Permainan)',
+            memahami: `[Pengingat Langkah Kerja]: Guru memperagakan ulang teknik merangkai/menyelesaikan karya "${topik}" secara bertahap.`,
+            mengaplikasi: `[Sintaks 4 — Memonitor Keaktifan & Perkembangan Proyek]: Siswa melanjutkan pembuatan karya yang dipadukan dengan ${game.inti} Guru mendampingi kelompok perlu bimbingan.`,
+            merefleksi: `[Cek Kemajuan Pertemuan 2]: Siswa menunjukkan progres karyanya dan saling memberi semangat.`
+          };
+        }
+        return {
+          sintaksLabel: totalPert === 1 ? 'PjBL — Lengkap (6 Sintaks)' : 'PjBL — Tahap 5 & 6 (Pameran Mini & Evaluasi)',
+          memahami: totalPert === 1
+            ? `[Sintaks 1–3 — Perencanaan Proyek]: Guru memantik pertanyaan mendasar tentang "${topik}", lalu siswa menyepakati desain dan langkah pembuatan karya.`
+            : `[Persiapan Pameran Mini]: Siswa merapikan hasil karya "${topik}" dan menyiapkan 1 kalimat cerita tentang karyanya.`,
+          mengaplikasi: `[Sintaks 5 — Menguji Hasil / Pameran Mini]: Siswa memajang karya dan mengikuti ${game.inti} untuk menguji pemahaman "${topik}".`,
+          merefleksi: `[Sintaks 6 — Evaluasi Pengalaman Belajar]: Siswa berkeliling memberi stiker bintang pada karya teman, menceritakan bagian paling seru, dan menutup dengan doa.`
+        };
+      }
     },
     discovery: {
       nama: 'Discovery Learning',
-      memahami: (topik) => `[Sintaks 1 — Pemberian Rangsangan (Stimulation)]: Guru menunjukkan gambar/benda kejutan terkait "${topik}" (Menggembirakan).\n[Sintaks 2 — Identifikasi Masalah]: Siswa diajak menebak dan bertanya hal apa yang ingin mereka ketahui.`,
-      mengaplikasi: (topik, game) => `[Sintaks 3 — Pengumpulan Data]: Melalui ${game.inti} siswa mengumpulkan fakta sederhana.\n[Sintaks 4 — Pengolahan Data & Sintaks 5 — Pembuktian]: Siswa mencocokkan hasil temuannya dengan benda konkret atau kartu contoh bersama guru.`,
-      merefleksi: (topik) => `[Sintaks 6 — Menarik Simpulan (Generalization)]: Siswa menyimpulkan konsep inti "${topik}" dengan bahasa anak sendiri, melakukan refleksi stiker senyum, dan doa penutup.`
+      forMeeting: (topik, game, pertNo, totalPert) => {
+        if (pertNo === 1) {
+          return {
+            sintaksLabel: 'Discovery — Tahap 1 s.d. 3 (Stimulasi & Pengumpulan Data)',
+            memahami: `[Sintaks 1 — Pemberian Rangsangan]: Guru menunjukkan benda/gambar kejutan terkait "${topik}" (Menggembirakan).\n[Sintaks 2 — Identifikasi Masalah]: Siswa menebak dan mengajukan pertanyaan sederhana.`,
+            mengaplikasi: `[Sintaks 3 — Pengumpulan Data]: Siswa mengamati benda konkret/kartu di sekitar kelas untuk mengumpulkan contoh awal tentang "${topik}".`,
+            merefleksi: `[Refleksi Pertemuan 1]: Siswa menceritakan tebakan mana yang sudah terjawab hari ini.`
+          };
+        }
+        if (pertNo === 2 && totalPert >= 3) {
+          return {
+            sintaksLabel: 'Discovery — Tahap 4 (Pengolahan Data & Permainan)',
+            memahami: `[Mengingat Temuan Awal]: Guru mengajak siswa melihat kembali catatan/kartu temuan dari pertemuan 1 tentang "${topik}".`,
+            mengaplikasi: `[Sintaks 4 — Pengolahan Data]: Siswa mengelompokkan dan membandingkan data "${topik}" melalui ${game.inti} dengan pendampingan khusus bagi siswa berkemampuan rendah.`,
+            merefleksi: `[Refleksi Pertemuan 2]: Siswa menyebutkan pola atau kesamaan yang mereka temukan.`
+          };
+        }
+        return {
+          sintaksLabel: totalPert === 1 ? 'Discovery — Lengkap (6 Sintaks)' : 'Discovery — Tahap 5 & 6 (Pembuktian & Simpulan)',
+          memahami: totalPert === 1
+            ? `[Sintaks 1–2 — Stimulasi & Identifikasi]: Guru memberi rangsangan visual tentang "${topik}" dan memancing rasa ingin tahu siswa.`
+            : `[Persiapan Pembuktian]: Guru menyiapkan kartu/benda uji untuk membuktikan temuan siswa tentang "${topik}".`,
+          mengaplikasi: `[Sintaks 5 — Pembuktian (Verification)]: Melalui ${game.inti} siswa membuktikan kebenaran konsep "${topik}" bersama teman dan guru.`,
+          merefleksi: `[Sintaks 6 — Menarik Simpulan (Generalization)]: Siswa menyimpulkan inti materi "${topik}" dengan kata-kata sendiri, mengisi refleksi senyum, dan doa.`
+        };
+      }
     },
     gbl: {
       nama: 'Game-Based Learning',
-      memahami: (topik) => `[Sintaks 1 — Pengenalan Konsep Dasar]: Guru mengenalkan ide pokok "${topik}" dengan peragaan konkret selama 10 menit.\n[Sintaks 2 — Penjelasan Aturan Permainan]: Guru memperagakan aturan main satu langkah demi satu langkah agar dipahami semua siswa termasuk yang belum lancar membaca.`,
-      mengaplikasi: (topik, game) => `[Sintaks 3 — Bermain Terstruktur]: ${game.inti}\n[Sintaks 4 — Tantangan Berdiferensiasi]: Siswa mendapat kartu tantangan sesuai level kesiapannya (Level A dengan gambar/benda konkret, Level B reguler, Level C pengayaan).`,
-      merefleksi: (topik) => `[Sintaks 5 — Umpan Balik, Apresiasi & Refleksi]: Guru membahas temuan dari permainan "${topik}", memberi bintang usaha untuk semua tim, dan refleksi perasaan anak.`
+      forMeeting: (topik, game, pertNo, totalPert) => {
+        if (pertNo === 1) {
+          return {
+            sintaksLabel: 'Game-Based — Level 1 (Konsep Dasar & Latihan Aturan)',
+            memahami: `[Sintaks 1 — Pengenalan Konsep Dasar]: Guru mengenalkan ide pokok "${topik}" dengan benda nyata selama 10 menit.\n[Sintaks 2 — Simulasi Aturan Main]: Guru mencontohkan cara bermain "${game.nama}" secara pelan.`,
+            mengaplikasi: `[Sintaks 3 — Bermain Level Dasar]: Siswa mencoba putaran pemanasan dengan soal/kartu paling mudah (Level Dasar) agar semua siswa termasuk yang kemampuan rendah merasa berhasil.`,
+            merefleksi: `[Refleksi Pertemuan 1]: Siswa menyampaikan bagian permainan yang paling seru dan aturan yang harus diingat.`
+          };
+        }
+        if (pertNo === 2 && totalPert >= 3) {
+          return {
+            sintaksLabel: 'Game-Based — Level 2 (Tantangan Berdiferensiasi)',
+            memahami: `[Pemanasan Konsep]: Guru mengulas singkat cara bermain dan mengenalkan tantangan baru pada "${topik}".`,
+            mengaplikasi: `[Sintaks 3 & 4 — Bermain Tantangan Berdiferensiasi]: ${game.inti} Setiap kelompok menyelesaikan kartu sesuai level kesiapan (A, B, atau C).`,
+            merefleksi: `[Refleksi Pertemuan 2]: Diskusi singkat strategi kelompok dan saling memberi tepuk apresiasi.`
+          };
+        }
+        return {
+          sintaksLabel: totalPert === 1 ? 'Game-Based — Lengkap (5 Sintaks)' : 'Game-Based — Level Final (Turnamen Ceria & Evaluasi)',
+          memahami: totalPert === 1
+            ? `[Sintaks 1–2 — Konsep & Aturan]: Guru menjelaskan "${topik}" dengan peragaan konkret dan aturan main "${game.nama}".`
+            : `[Aturan Turnamen Ceria]: Guru menjelaskan misi tantangan akhir "${topik}" yang mengutamakan kerja sama dan sportivitas.`,
+          mengaplikasi: `[Sintaks 4 — Tantangan Akhir]: ${game.inti} Siswa mengerjakan misi akhir berdiferensiasi untuk membuktikan pemahaman "${topik}".`,
+          merefleksi: `[Sintaks 5 — Umpan Balik, Apresiasi & Refleksi]: Guru memberi umpan balik positif, membagikan stiker bintang untuk semua tim, dan menutup pembelajaran.`
+        };
+      }
     },
     sas: {
       nama: 'Metode SAS (Struktural Analitik Sintetik)',
-      memahami: (topik) => `[Sintaks 1 — Struktur (Keseluruhan)]: Guru menampilkan gambar besar & kalimat/konsep utuh tentang "${topik}" sambil membacakannya bersama-sama.\n[Sintaks 2 — Analisis (Mengurai)]: Guru mengurai kalimat/konsep menjadi bagian lebih kecil (kata -> suku kata / satuan kecil).`,
-      mengaplikasi: (topik, game) => `[Sintaks 3 — Sintesis (Menyusun Kembali)]: Siswa menyusun ulang bagian-bagian tersebut menjadi utuh melalui ${game.inti} Guru mendampingi khusus siswa pra-membaca/pra-hitung.`,
-      merefleksi: (topik) => `[Sintaks 4 — Penguatan & Refleksi]: Siswa membacakan/menyebutkan hasil susunannya dengan percaya diri, menempel stiker refleksi, dan doa penutup.`
+      forMeeting: (topik, game, pertNo, totalPert) => {
+        if (pertNo === 1) {
+          return {
+            sintaksLabel: 'SAS — Tahap 1 & 2 (Struktur Utuh & Analisis)',
+            memahami: `[Sintaks 1 — Struktur (Keseluruhan)]: Guru menampilkan gambar besar dan kalimat/konsep utuh tentang "${topik}" sambil membacakannya bersama-sama.`,
+            mengaplikasi: `[Sintaks 2 — Analisis (Mengurai)]: Siswa berlatih mengurai kalimat/konsep utuh menjadi bagian kecil (kata -> suku kata / satuan kecil) berbantuan kartu visual besar.`,
+            merefleksi: `[Refleksi Pertemuan 1]: Siswa melafalkan ulang bagian suku kata/konsep dasar yang paling diingat.`
+          };
+        }
+        return {
+          sintaksLabel: totalPert === 1 ? 'SAS — Lengkap (4 Sintaks)' : `SAS — Tahap 3 & 4 (Sintesis & Permainan Penguatan)`,
+          memahami: totalPert === 1
+            ? `[Sintaks 1 & 2 — Struktur & Analisis]: Guru menampilkan konsep utuh "${topik}" lalu membimbing siswa menguraikannya menjadi bagian-bagian kecil.`
+            : `[Ulasan Analisis]: Guru menunjukkan kartu potongan bagian dari "${topik}" untuk mengingat kembali hasil penguraian pertemuan sebelumnya.`,
+          mengaplikasi: `[Sintaks 3 — Sintesis (Menyusun Kembali)]: Siswa menyusun ulang bagian-bagian kecil menjadi kata/konsep utuh melalui ${game.inti} Guru mendampingi khusus siswa pra-membaca.`,
+          merefleksi: `[Sintaks 4 — Penguatan & Refleksi]: Siswa membacakan/menyebutkan hasil susunannya dengan percaya diri, menempel stiker refleksi, dan doa penutup.`
+        };
+      }
     }
   };
 
@@ -3676,6 +3793,30 @@
     saveState();
     renderPertemuanEditor();
     showToast('Pertemuan dihapus.');
+  });
+
+  document.getElementById('pertSintaksSelect').addEventListener('change', (e) => {
+    const key = e.target.value;
+    if (!key || !SINTAKS_BANK[key]) return;
+    const list = getPertemuanList();
+    const cur = list[activePertemuanIdx];
+    const gameKey = document.getElementById('genGame').value || 'kartu_suku';
+    const game = GAME_BANK[gameKey] || GAME_BANK.kartu_suku;
+    const topik = state.modul.judul || 'Topik Pembelajaran';
+    const res = SINTAKS_BANK[key].forMeeting(topik, game, activePertemuanIdx + 1, list.length);
+    cur.sintaks = res.sintaksLabel;
+    cur.memahami = res.memahami;
+    cur.mengaplikasi = res.mengaplikasi;
+    cur.merefleksi = res.merefleksi;
+    if (activePertemuanIdx === 0) {
+      state.modul.memahami = cur.memahami;
+      state.modul.mengaplikasi = cur.mengaplikasi;
+      state.modul.merefleksi = cur.merefleksi;
+    }
+    e.target.value = '';
+    saveState();
+    renderPertemuanEditor();
+    showToast(`Sintaks ${SINTAKS_BANK[key].nama} diterapkan ke Pertemuan ${activePertemuanIdx + 1}!`);
   });
 
   const GAME_BANK = {
@@ -3803,16 +3944,17 @@
       const fokus = i === 1
         ? `Pengenalan Konsep "${topik}"`
         : (i === 2 ? `Pendalaman & Praktik Permainan "${topik}"` : `Pemantapan, Unjuk Karya & Asesmen "${topik}"`);
+      const sData = sintaks.forMeeting(topik, game, i, jmlPert);
       pList.push({
         judul: fokus,
         alokasi: '2 x 35 Menit',
-        sintaks: sintaks.nama,
+        sintaks: sData.sintaksLabel,
         awal: i === 1
           ? `1. Berkesadaran: Guru menyapa hangat, berdoa bersama, mengecek emosi anak, dan mengajak latihan fokus napas.\n2. Menggembirakan: Ice breaking singkat tentang "${topik}".\n3. Asesmen Awal Cepat: Tanya jawab lisan 2 menit untuk memetakan kelompok pendampingan.`
           : `1. Berkesadaran: Doa, menyapa hangat, dan mengulas kembali pengalaman belajar pertemuan ${i - 1}.\n2. Menggembirakan: Kuis tebak cepat 2 menit tentang "${topik}".`,
-        memahami: sintaks.memahami(topik, i),
-        mengaplikasi: sintaks.mengaplikasi(topik, game),
-        merefleksi: sintaks.merefleksi(topik)
+        memahami: sData.memahami,
+        mengaplikasi: sData.mengaplikasi,
+        merefleksi: sData.merefleksi
       });
     }
     state.modul.pertemuanList = pList;
