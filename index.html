@@ -902,11 +902,18 @@
     <div class="nav-group-label">Output Dokumen</div>
     <button type="button" class="tab-btn" data-tab="cetak"><span class="tab-num">10</span>Pratinjau &amp; Cetak</button>
     <button type="button" class="tab-btn" data-tab="riwayat"><span class="tab-num">11</span>Riwayat Database</button>
+
+    <div class="nav-group-label">Akun &amp; Sistem</div>
+    <button type="button" class="tab-btn" data-tab="pengaturan"><span class="tab-num">12</span>Pengaturan &amp; Akun</button>
   </nav>
 
   <div class="sidebar-footer">
-    <div>Acuan: <strong>BSKAP 046/H/KR/2025</strong></div>
-    <div>Permendikdasmen No. 13/2025</div>
+    <div style="margin-bottom:8px; font-size:11.5px; color:#ccfbf1;">
+      Acuan: <strong>BSKAP 046/H/KR/2025</strong><br>Permendikdasmen No. 13/2025
+    </div>
+    <button type="button" class="btn btn-danger-soft btn-sm" id="btnOpenPortal" style="width:100%; background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.28);">
+      Keluar / Ganti Akun
+    </button>
   </div>
 </aside>
 
@@ -923,14 +930,7 @@
           <span id="statusText">Mode Lokal (Offline)</span>
         </span>
         <button type="button" class="btn btn-emerald btn-sm" id="btnCloudSave" title="Simpan perangkat ajar ke database Supabase">Simpan Cloud</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btnCloudLoad" title="Muat perangkat ajar dari Supabase">Muat Cloud</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">Ekspor JSON</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btnImportJson">Impor JSON</button>
-        <input type="file" id="fileImportInput" accept=".json,application/json" style="display:none">
         <button type="button" class="btn btn-primary btn-sm" id="btnQuickPrint">Cetak / PDF</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btnAdminUsers" style="display:none;">Kelola Akun Guru</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btnChangeMyPass" style="display:none;">Ganti Sandi</button>
-        <button type="button" class="btn btn-danger-soft btn-sm" id="btnOpenPortal" title="Keluar / Kembali ke Portal Login">Keluar / Login</button>
       </div>
     </div>
   </header>
@@ -1640,6 +1640,90 @@
     </div>
   </section>
 
+  <!-- TAB 12: PENGATURAN & AKUN -->
+  <section id="panel-pengaturan" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Akun Saya &amp; Keamanan</h2>
+            <p class="card-desc">Kelola kata sandi akun guru atau admin Anda.</p>
+          </div>
+          <span class="badge badge-blue" id="setUserRoleBadge">Mode Offline</span>
+        </div>
+        <div id="setAccountInfo" class="callout callout-blue" style="margin-bottom:14px;">
+          Anda sedang berada dalam Mode Offline. Masuk lewat Portal Login untuk sinkronisasi cloud.
+        </div>
+        <div id="setChangePassBox" style="display:none;">
+          <div class="form-group">
+            <label for="setOldPass">Kata Sandi Lama</label>
+            <input type="password" id="setOldPass" style="width:100%; padding:9px 11px; border:1px solid var(--border-strong); border-radius:var(--radius-sm);">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="setNewPass">Kata Sandi Baru (min. 6 karakter)</label>
+              <input type="password" id="setNewPass" style="width:100%; padding:9px 11px; border:1px solid var(--border-strong); border-radius:var(--radius-sm);">
+            </div>
+            <div class="form-group">
+              <label for="setNewPass2">Ulangi Kata Sandi Baru</label>
+              <input type="password" id="setNewPass2" style="width:100%; padding:9px 11px; border:1px solid var(--border-strong); border-radius:var(--radius-sm);">
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnChangeMyPass">Simpan Kata Sandi Baru</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Sinkronisasi Cloud &amp; Cadangan Data</h2>
+            <p class="card-desc">Muat ulang data dari Supabase atau ekspor/impor file cadangan JSON.</p>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-emerald btn-sm" id="btnCloudSaveSet">Simpan ke Cloud (Supabase)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCloudLoad">Muat dari Cloud (Supabase)</button>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">Ekspor Cadangan (.json)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnImportJson">Impor Cadangan (.json)</button>
+            <input type="file" id="fileImportInput" accept=".json,application/json" style="display:none">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Khusus Admin: Kelola Akun Guru -->
+    <div class="card" id="setAdminCard" style="display:none;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Manajemen Akun Guru (Khusus Admin)</h2>
+          <p class="card-desc">Tambah akun guru baru, reset kata sandi guru yang lupa, atau hapus akun.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnRefreshAdminUsers">Muat Ulang Daftar</button>
+      </div>
+
+      <div style="background:var(--surface-2); padding:14px; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:14px;">
+        <div style="font-weight:700; font-size:13px; margin-bottom:10px;">+ Tambah Akun Guru / Admin Baru</div>
+        <div class="grid-4">
+          <div class="form-group" style="margin-bottom:0;"><label>Username</label><input type="text" id="admNewUser" placeholder="contoh: bu.ani"></div>
+          <div class="form-group" style="margin-bottom:0;"><label>Nama Lengkap</label><input type="text" id="admNewNama" placeholder="Ani Suryani, S.Pd."></div>
+          <div class="form-group" style="margin-bottom:0;"><label>Kata Sandi Awal</label><input type="text" id="admNewPass" placeholder="Min. 6 karakter"></div>
+          <div class="form-group" style="margin-bottom:0;"><label>Peran</label><select id="admNewRole"><option value="guru">Guru</option><option value="admin">Admin</option></select></div>
+        </div>
+        <button type="button" class="btn btn-emerald btn-sm" id="btnAdmCreateUser" style="margin-top:10px;">Simpan Akun Baru</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Username</th><th>Nama Lengkap</th><th>Peran</th><th style="width:180px;">Aksi</th></tr></thead>
+          <tbody id="adminUsersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
 </main>
 </div><!-- /.main-col -->
 </div><!-- /.app-shell -->
@@ -2090,6 +2174,7 @@
       if (tab === 'lkpd') renderLkpdTab();
       if (tab === 'cetak') renderPrintPreview();
       if (tab === 'riwayat') fetchHistory();
+      if (tab === 'pengaturan') renderPengaturanTab();
     });
   });
 
@@ -3720,19 +3805,16 @@
   function updateCloudStatusUI() {
     const txt = document.getElementById('statusText');
     const pill = document.getElementById('offlineStatus');
-    const btnAdmin = document.getElementById('btnAdminUsers');
-    const btnPass = document.getElementById('btnChangeMyPass');
     if (sbSession && sbSession.username) {
       const roleLabel = sbSession.role === 'admin' ? 'Admin' : 'Guru';
       txt.textContent = `${roleLabel}: ${sbSession.nama_lengkap || sbSession.username}`;
       pill.style.background = '#ecfdf5';
       pill.style.color = '#047857';
-      btnPass.style.display = 'inline-flex';
-      btnAdmin.style.display = sbSession.role === 'admin' ? 'inline-flex' : 'none';
     } else {
       txt.textContent = 'Mode Lokal (Offline)';
-      btnPass.style.display = 'none';
-      btnAdmin.style.display = 'none';
+    }
+    if (document.getElementById('panel-pengaturan').classList.contains('active')) {
+      renderPengaturanTab();
     }
   }
 
@@ -3823,164 +3905,166 @@
     }
   });
 
-  // Guru / Admin: Ganti Password Sendiri
-  document.getElementById('btnChangeMyPass').addEventListener('click', () => {
-    if (!sbSession || !sbSession.username) return;
-    openModal({
-      title: 'Ganti Kata Sandi Saya (' + sbSession.username + ')',
-      message: 'Masukkan kata sandi lama dan kata sandi baru Anda.',
-      formHtml: `
-        <div class="form-group"><label>Kata Sandi Lama</label><input type="password" id="cpOldPass" style="width:100%; padding:9px 11px; border:1px solid var(--border-strong); border-radius:var(--radius-sm);"></div>
-        <div class="form-group"><label>Kata Sandi Baru (min. 6 karakter)</label><input type="password" id="cpNewPass" style="width:100%; padding:9px 11px; border:1px solid var(--border-strong); border-radius:var(--radius-sm);"></div>
-        <div class="form-group"><label>Ulangi Kata Sandi Baru</label><input type="password" id="cpNewPass2" style="width:100%; padding:9px 11px; border:1px solid var(--border-strong); border-radius:var(--radius-sm);"></div>
-      `,
-      confirmText: 'Simpan Sandi Baru',
-      onConfirm: async () => {
-        const pOld = document.getElementById('cpOldPass').value;
-        const pNew = document.getElementById('cpNewPass').value;
-        const pNew2 = document.getElementById('cpNewPass2').value;
-        if (pNew.length < 6) { showToast('Kata sandi baru minimal 6 karakter.'); return; }
-        if (pNew !== pNew2) { showToast('Konfirmasi kata sandi baru tidak cocok.'); return; }
-        try {
-          const oldHash = await sha256Hex(pOld);
-          const rows = await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(sbSession.username) + '&select=password_hash', { method: 'GET' });
-          if (!rows.length || (rows[0].password_hash !== oldHash && rows[0].password_hash !== pOld)) {
-            showToast('Kata sandi lama tidak sesuai.');
-            return;
-          }
-          const newHash = await sha256Hex(pNew);
-          await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(sbSession.username), {
-            method: 'PATCH',
-            headers: { 'Prefer': 'return=minimal' },
-            body: JSON.stringify({ password_hash: newHash })
-          });
-          showToast('Kata sandi Anda berhasil diperbarui!');
-        } catch (err) {
-          showToast('Gagal mengganti sandi: ' + err.message);
-        }
-      }
-    });
-  });
+  // Tab 12: Pengaturan, Ganti Sandi & Manajemen Akun Guru (Admin)
+  function renderPengaturanTab() {
+    const badge = document.getElementById('setUserRoleBadge');
+    const info = document.getElementById('setAccountInfo');
+    const passBox = document.getElementById('setChangePassBox');
+    const adminCard = document.getElementById('setAdminCard');
 
-  // Admin: Kelola Akun Guru (Tambah Guru, Reset Sandi Guru Lupa, Hapus)
-  async function openAdminUsersModal() {
-    let users = [];
-    try {
-      users = await sbFetch('/rest/v1/pengguna_siapajar?select=id,username,nama_lengkap,role,aktif&order=created_at.asc', { method: 'GET' });
-    } catch (err) {
-      showToast('Gagal memuat daftar akun: ' + err.message);
-      return;
+    if (sbSession && sbSession.username) {
+      const roleLabel = sbSession.role === 'admin' ? 'Administrator' : 'Guru';
+      badge.textContent = roleLabel;
+      info.innerHTML = `Masuk sebagai <strong>${escapeHtml(sbSession.nama_lengkap || sbSession.username)}</strong> (username: <code>${escapeHtml(sbSession.username)}</code> • peran: <strong>${roleLabel}</strong>).`;
+      passBox.style.display = 'block';
+      if (sbSession.role === 'admin') {
+        adminCard.style.display = 'block';
+        loadAdminUsersTable();
+      } else {
+        adminCard.style.display = 'none';
+      }
+    } else {
+      badge.textContent = 'Mode Offline';
+      info.innerHTML = 'Anda sedang dalam <strong>Mode Offline</strong>. Klik <strong>Keluar / Ganti Akun</strong> di kiri bawah untuk masuk ke akun Supabase.';
+      passBox.style.display = 'none';
+      adminCard.style.display = 'none';
     }
-
-    const rowsHtml = (Array.isArray(users) ? users : []).map(u => `
-      <tr>
-        <td><strong>${escapeHtml(u.username)}</strong><br><span class="badge ${u.role === 'admin' ? 'badge-amber' : 'badge-blue'}">${escapeHtml(u.role)}</span></td>
-        <td>${escapeHtml(u.nama_lengkap || '-')}</td>
-        <td style="white-space:nowrap;">
-          <button type="button" class="btn btn-outline btn-sm" data-adm-reset="${escapeHtml(u.username)}">Reset Sandi</button>
-          ${u.username !== 'admin' ? `<button type="button" class="btn btn-danger-soft btn-sm" data-adm-del="${escapeHtml(u.id)}">Hapus</button>` : ''}
-        </td>
-      </tr>
-    `).join('');
-
-    openModal({
-      title: 'Kelola Akun Guru & Admin',
-      message: 'Tambah akun guru baru atau perbarui kata sandi guru yang lupa.',
-      formHtml: `
-        <div style="background:var(--surface-2); padding:10px 12px; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:12px;">
-          <div style="font-weight:700; font-size:12.5px; margin-bottom:8px;">+ Tambah Akun Baru</div>
-          <div class="grid-2" style="gap:8px;">
-            <div class="form-group" style="margin-bottom:6px;"><label>Username</label><input type="text" id="admNewUser" placeholder="contoh: bu.ani"></div>
-            <div class="form-group" style="margin-bottom:6px;"><label>Nama Lengkap</label><input type="text" id="admNewNama" placeholder="Ani Suryani, S.Pd."></div>
-          </div>
-          <div class="grid-2" style="gap:8px;">
-            <div class="form-group" style="margin-bottom:6px;"><label>Kata Sandi Awal</label><input type="text" id="admNewPass" placeholder="Min. 6 karakter"></div>
-            <div class="form-group" style="margin-bottom:6px;"><label>Peran</label><select id="admNewRole"><option value="guru">Guru</option><option value="admin">Admin</option></select></div>
-          </div>
-          <button type="button" class="btn btn-emerald btn-sm" id="btnAdmCreateUser" style="margin-top:4px;">Simpan Akun Baru</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Username</th><th>Nama Lengkap</th><th>Aksi</th></tr></thead>
-            <tbody>${rowsHtml || '<tr><td colspan="3">Belum ada akun.</td></tr>'}</tbody>
-          </table>
-        </div>
-      `,
-      confirmText: 'Tutup',
-      onConfirm: () => {}
-    });
-
-    document.getElementById('btnAdmCreateUser').addEventListener('click', async () => {
-      const uname = document.getElementById('admNewUser').value.trim().toLowerCase();
-      const nama = document.getElementById('admNewNama').value.trim();
-      const pass = document.getElementById('admNewPass').value;
-      const role = document.getElementById('admNewRole').value;
-      if (!uname || pass.length < 6) {
-        showToast('Username wajib diisi dan sandi minimal 6 karakter.');
-        return;
-      }
-      try {
-        const hash = await sha256Hex(pass);
-        await sbFetch('/rest/v1/pengguna_siapajar', {
-          method: 'POST',
-          headers: { 'Prefer': 'return=minimal' },
-          body: JSON.stringify({ username: uname, nama_lengkap: nama || uname, role, password_hash: hash, aktif: true })
-        });
-        closeModal();
-        showToast('Akun ' + uname + ' berhasil ditambahkan!');
-        openAdminUsersModal();
-      } catch (err) {
-        showToast('Gagal menambah akun: ' + err.message);
-      }
-    });
-
-    document.querySelectorAll('[data-adm-reset]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetUser = btn.dataset.admReset;
-        closeModal();
-        openModal({
-          title: 'Reset Kata Sandi: ' + targetUser,
-          message: 'Masukkan kata sandi baru untuk guru ini agar bisa langsung login kembali.',
-          formHtml: `<div class="form-group"><label>Kata Sandi Baru (min. 6 karakter)</label><input type="text" id="admResetPassInp" placeholder="Masukkan sandi baru"></div>`,
-          confirmText: 'Perbarui Sandi',
-          onConfirm: async () => {
-            const np = document.getElementById('admResetPassInp').value;
-            if (np.length < 6) { showToast('Sandi minimal 6 karakter.'); return; }
-            try {
-              const hash = await sha256Hex(np);
-              await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(targetUser), {
-                method: 'PATCH',
-                headers: { 'Prefer': 'return=minimal' },
-                body: JSON.stringify({ password_hash: hash })
-              });
-              showToast('Kata sandi ' + targetUser + ' berhasil diperbarui!');
-            } catch (err) {
-              showToast('Gagal reset sandi: ' + err.message);
-            }
-          }
-        });
-      });
-    });
-
-    document.querySelectorAll('[data-adm-del]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const uid = btn.dataset.admDel;
-        try {
-          await sbFetch('/rest/v1/pengguna_siapajar?id=eq.' + encodeURIComponent(uid), {
-            method: 'DELETE',
-            headers: { 'Prefer': 'return=minimal' }
-          });
-          closeModal();
-          showToast('Akun berhasil dihapus.');
-          openAdminUsersModal();
-        } catch (err) {
-          showToast('Gagal menghapus akun: ' + err.message);
-        }
-      });
-    });
   }
 
-  document.getElementById('btnAdminUsers').addEventListener('click', openAdminUsersModal);
+  document.getElementById('btnChangeMyPass').addEventListener('click', async () => {
+    if (!sbSession || !sbSession.username) return;
+    const pOld = document.getElementById('setOldPass').value;
+    const pNew = document.getElementById('setNewPass').value;
+    const pNew2 = document.getElementById('setNewPass2').value;
+    if (!pOld) { showToast('Masukkan kata sandi lama.'); return; }
+    if (pNew.length < 6) { showToast('Kata sandi baru minimal 6 karakter.'); return; }
+    if (pNew !== pNew2) { showToast('Konfirmasi kata sandi baru tidak cocok.'); return; }
+    try {
+      const oldHash = await sha256Hex(pOld);
+      const rows = await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(sbSession.username) + '&select=password_hash', { method: 'GET' });
+      if (!rows.length || (rows[0].password_hash !== oldHash && rows[0].password_hash !== pOld)) {
+        showToast('Kata sandi lama tidak sesuai.');
+        return;
+      }
+      const newHash = await sha256Hex(pNew);
+      await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(sbSession.username), {
+        method: 'PATCH',
+        headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ password_hash: newHash })
+      });
+      document.getElementById('setOldPass').value = '';
+      document.getElementById('setNewPass').value = '';
+      document.getElementById('setNewPass2').value = '';
+      showToast('Kata sandi Anda berhasil diperbarui!');
+    } catch (err) {
+      showToast('Gagal mengganti sandi: ' + err.message);
+    }
+  });
+
+  async function loadAdminUsersTable() {
+    const tbody = document.getElementById('adminUsersTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Memuat daftar akun...</td></tr>';
+    try {
+      const users = await sbFetch('/rest/v1/pengguna_siapajar?select=id,username,nama_lengkap,role,aktif&order=created_at.asc', { method: 'GET' });
+      if (!Array.isArray(users) || users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Belum ada akun.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td><strong>${escapeHtml(u.username)}</strong></td>
+          <td>${escapeHtml(u.nama_lengkap || '-')}</td>
+          <td><span class="badge ${u.role === 'admin' ? 'badge-amber' : 'badge-blue'}">${escapeHtml(u.role)}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-adm-reset="${escapeHtml(u.username)}">Reset Sandi</button>
+            ${u.username !== 'admin' ? `<button type="button" class="btn btn-danger-soft btn-sm" data-adm-del="${escapeHtml(u.id)}">Hapus</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-adm-reset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetUser = btn.dataset.admReset;
+          openModal({
+            title: 'Reset Kata Sandi: ' + targetUser,
+            message: 'Masukkan kata sandi baru untuk guru ini agar bisa langsung login kembali.',
+            formHtml: `<div class="form-group"><label>Kata Sandi Baru (min. 6 karakter)</label><input type="text" id="admResetPassInp" placeholder="Masukkan sandi baru"></div>`,
+            confirmText: 'Perbarui Sandi',
+            onConfirm: async () => {
+              const np = document.getElementById('admResetPassInp').value;
+              if (np.length < 6) { showToast('Sandi minimal 6 karakter.'); return; }
+              try {
+                const hash = await sha256Hex(np);
+                await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(targetUser), {
+                  method: 'PATCH',
+                  headers: { 'Prefer': 'return=minimal' },
+                  body: JSON.stringify({ password_hash: hash })
+                });
+                showToast('Kata sandi ' + targetUser + ' berhasil diperbarui!');
+              } catch (err) {
+                showToast('Gagal reset sandi: ' + err.message);
+              }
+            }
+          });
+        });
+      });
+
+      tbody.querySelectorAll('[data-adm-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uid = btn.dataset.admDel;
+          openModal({
+            title: 'Hapus Akun Guru',
+            message: 'Hapus akun ini dari database? Akun tidak akan bisa login lagi.',
+            confirmText: 'Hapus Akun',
+            onConfirm: async () => {
+              try {
+                await sbFetch('/rest/v1/pengguna_siapajar?id=eq.' + encodeURIComponent(uid), {
+                  method: 'DELETE',
+                  headers: { 'Prefer': 'return=minimal' }
+                });
+                showToast('Akun berhasil dihapus.');
+                loadAdminUsersTable();
+              } catch (err) {
+                showToast('Gagal menghapus akun: ' + err.message);
+              }
+            }
+          });
+        });
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--rose);">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  document.getElementById('btnRefreshAdminUsers').addEventListener('click', loadAdminUsersTable);
+  document.getElementById('btnCloudSaveSet').addEventListener('click', () => document.getElementById('btnCloudSave').click());
+
+  document.getElementById('btnAdmCreateUser').addEventListener('click', async () => {
+    const uname = document.getElementById('admNewUser').value.trim().toLowerCase();
+    const nama = document.getElementById('admNewNama').value.trim();
+    const pass = document.getElementById('admNewPass').value;
+    const role = document.getElementById('admNewRole').value;
+    if (!uname || pass.length < 6) {
+      showToast('Username wajib diisi dan sandi minimal 6 karakter.');
+      return;
+    }
+    try {
+      const hash = await sha256Hex(pass);
+      await sbFetch('/rest/v1/pengguna_siapajar', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ username: uname, nama_lengkap: nama || uname, role, password_hash: hash, aktif: true })
+      });
+      document.getElementById('admNewUser').value = '';
+      document.getElementById('admNewNama').value = '';
+      document.getElementById('admNewPass').value = '';
+      showToast('Akun ' + uname + ' berhasil ditambahkan!');
+      loadAdminUsersTable();
+    } catch (err) {
+      showToast('Gagal menambah akun: ' + err.message);
+    }
+  });
 
   let cachedHistoryRows = [];
   let lastHistoryHash = '';
