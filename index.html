@@ -1078,7 +1078,10 @@
   <div class="demo-watermark no-print" aria-hidden="true"><div class="demo-watermark-text" id="demoWatermarkText">MODE DEMO &bull; SIAPAJAR FASE A</div></div>
   <div class="demo-shield no-print" id="demoShield"><div>Tampilan Mode Demo Dilindungi<br><span style="font-size:13px; font-weight:400; color:#cbd5e1;">Arahkan kursor kembali atau klik layar ini untuk melanjutkan melihat.</span></div></div>
   <div class="demo-banner no-print" id="demoBanner">
-    Mode Demo Aktif: Anda hanya dapat melihat isi dan mencoba simulasi edit terbatas. Fitur unduh (Word/PDF/Excel/JSON), cetak, simpan ke cloud, dan hapus data dinonaktifkan.
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <span>Mode Demo Aktif: Anda hanya dapat melihat isi dan mencoba simulasi edit terbatas. Fitur unduh, cetak, simpan cloud, dan hapus data dinonaktifkan.</span>
+      <span class="badge badge-rose" id="demoCountdownBadge" style="font-size:12.5px;">Sisa Waktu: --:--</span>
+    </div>
   </div>
 
   <main class="container">
@@ -2075,11 +2078,31 @@
         </div>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-bottom:16px;">
         <table>
           <thead><tr><th>Username</th><th>Nama Lengkap</th><th>Peran</th><th style="width:180px;">Aksi</th></tr></thead>
           <tbody id="adminUsersTableBody"></tbody>
         </table>
+      </div>
+
+      <div style="background:var(--amber-bg); padding:14px; border-radius:var(--radius-sm); border:1px solid var(--amber-border);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <strong style="font-size:13.5px; color:#78350f;">Pengaturan Batas Durasi Demo (Per Perangkat &amp; IP Publik)</strong>
+            <div style="font-size:12px; color:#92400e;">Atur durasi maksimal akses akun Demo langsung dari sini tanpa membuka dashboard Supabase.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="admDemoMinutes" style="margin:0; color:#78350f;">Durasi (Menit):</label>
+            <input type="number" id="admDemoMinutes" min="1" max="1440" value="15" style="width:80px; padding:5px 8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveDemoMinutes">Simpan Durasi</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Perangkat / Device ID</th><th>IP Publik</th><th>Berakhir Pada</th><th style="width:120px;">Aksi</th></tr></thead>
+            <tbody id="adminDemoSessionsBody"><tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Belum ada sesi demo tercatat.</td></tr></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -5347,6 +5370,103 @@
     document.getElementById('loginPortal').classList.remove('hidden');
   });
 
+  const DEVICE_ID_KEY = 'siapajar_device_fp_v1';
+  let demoTimerInterval = null;
+
+  function getDeviceFingerprint() {
+    let id = '';
+    try { id = localStorage.getItem(DEVICE_ID_KEY) || ''; } catch (e) {}
+    if (!id) {
+      const raw = [navigator.platform, navigator.language, screen.width + 'x' + screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone].join('|');
+      let h = 0;
+      for (let i = 0; i < raw.length; i++) h = ((h << 5) - h + raw.charCodeAt(i)) | 0;
+      id = 'dev_' + Math.abs(h).toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
+    }
+    return id;
+  }
+
+  async function fetchPublicIp() {
+    try {
+      const res = await fetch('https://api.ipify.org?format=json');
+      const d = await res.json();
+      return (d && d.ip) ? String(d.ip) : 'unknown';
+    } catch (e) {
+      return 'unknown';
+    }
+  }
+
+  function startDemoCountdown(expiresAtIso) {
+    if (demoTimerInterval) clearInterval(demoTimerInterval);
+    const badge = document.getElementById('demoCountdownBadge');
+    const expMs = new Date(expiresAtIso).getTime();
+
+    function tick() {
+      if (!isDemoUser()) {
+        clearInterval(demoTimerInterval);
+        demoTimerInterval = null;
+        return;
+      }
+      const rem = expMs - Date.now();
+      if (rem <= 0) {
+        clearInterval(demoTimerInterval);
+        demoTimerInterval = null;
+        if (badge) badge.textContent = 'Waktu Habis (00:00)';
+        saveSbSession(null);
+        updateCloudStatusUI();
+        document.getElementById('authPassword').value = '';
+        document.getElementById('loginPortal').classList.remove('hidden');
+        showAuthMsg('Batas waktu akses Demo di perangkat/IP ini telah berakhir. Hubungi Admin untuk perpanjangan.', true);
+        return;
+      }
+      const mins = Math.floor(rem / 60000);
+      const secs = Math.floor((rem % 60000) / 1000);
+      if (badge) badge.textContent = `Sisa Waktu: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    tick();
+    demoTimerInterval = setInterval(tick, 1000);
+  }
+
+  async function checkOrStartDemoSession(user) {
+    const devId = getDeviceFingerprint();
+    const ip = await fetchPublicIp();
+    const durasiMenit = Math.max(1, parseInt(user.durasi_demo_menit || 15, 10));
+
+    let rows = [];
+    try {
+      const filter = ip !== 'unknown'
+        ? `or=(device_key.eq.${encodeURIComponent(devId)},ip_address.eq.${encodeURIComponent(ip)})`
+        : `device_key.eq.${encodeURIComponent(devId)}`;
+      rows = await sbFetch(`/rest/v1/demo_sesi?${filter}&select=id,device_key,ip_address,expires_at&order=expires_at.desc&limit=1`, { method: 'GET' });
+    } catch (e) {
+      // Fallback jika tabel demo_sesi belum dibuat
+      const expFallback = new Date(Date.now() + durasiMenit * 60000).toISOString();
+      return expFallback;
+    }
+
+    if (Array.isArray(rows) && rows.length > 0) {
+      const existing = rows[0];
+      if (new Date(existing.expires_at).getTime() <= Date.now()) {
+        throw new Error('Masa coba akun Demo di perangkat atau IP ini sudah habis. Hubungi Admin untuk mereset akses.');
+      }
+      return existing.expires_at;
+    }
+
+    const expIso = new Date(Date.now() + durasiMenit * 60000).toISOString();
+    await sbFetch('/rest/v1/demo_sesi', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=minimal' },
+      body: JSON.stringify({
+        device_key: devId,
+        ip_address: ip,
+        username: user.username,
+        expires_at: expIso
+      })
+    });
+    return expIso;
+  }
+
   document.getElementById('btnAuthSubmit').addEventListener('click', async () => {
     const username = document.getElementById('authEmail').value.trim().toLowerCase();
     const password = document.getElementById('authPassword').value;
@@ -5358,7 +5478,7 @@
     btn.disabled = true;
     try {
       const hash = await sha256Hex(password);
-      const rows = await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(username) + '&select=id,username,nama_lengkap,role,password_hash,aktif', {
+      const rows = await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(username) + '&select=id,username,nama_lengkap,role,password_hash,aktif,durasi_demo_menit', {
         method: 'GET'
       });
       if (!Array.isArray(rows) || rows.length === 0) {
@@ -5371,18 +5491,24 @@
       if (user.password_hash !== hash && user.password_hash !== password) {
         throw new Error('Kata sandi salah.');
       }
+      let demoExpIso = null;
+      if (user.role === 'demo') {
+        demoExpIso = await checkOrStartDemoSession(user);
+      }
       saveSbSession({
         id: user.id,
         username: user.username,
         nama_lengkap: user.nama_lengkap,
-        role: user.role
+        role: user.role,
+        demo_expires_at: demoExpIso
       });
       document.getElementById('loginPortal').classList.add('hidden');
       if (user.role === 'demo') {
         state = createDefaultState();
         renderAll();
         updateCloudStatusUI();
-        showToast('Masuk sebagai User Demo (hanya data sampel, tanpa riwayat guru & tanpa unduh).');
+        startDemoCountdown(demoExpIso);
+        showToast('Masuk sebagai User Demo (waktu akses terbatas).');
       } else {
         updateCloudStatusUI();
         showToast('Selamat datang, ' + (user.nama_lengkap || user.username) + '!');
@@ -5456,11 +5582,12 @@
     if (!tbody) return;
     tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Memuat daftar akun...</td></tr>';
     try {
-      const users = await sbFetch('/rest/v1/pengguna_siapajar?select=id,username,nama_lengkap,role,aktif&order=created_at.asc', { method: 'GET' });
+      const users = await sbFetch('/rest/v1/pengguna_siapajar?select=id,username,nama_lengkap,role,aktif,durasi_demo_menit&order=created_at.asc', { method: 'GET' });
       if (!Array.isArray(users) || users.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Belum ada akun.</td></tr>';
         return;
       }
+      loadAdminDemoSettings(users);
       tbody.innerHTML = users.map(u => `
         <tr>
           <td><strong>${escapeHtml(u.username)}</strong></td>
@@ -5526,6 +5653,64 @@
       tbody.innerHTML = `<tr><td colspan="4" style="color:var(--rose);">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
+
+  async function loadAdminDemoSettings(usersList) {
+    const demoUser = (Array.isArray(usersList) ? usersList : []).find(u => u.role === 'demo');
+    const inp = document.getElementById('admDemoMinutes');
+    if (inp && demoUser && demoUser.durasi_demo_menit) {
+      inp.value = demoUser.durasi_demo_menit;
+    }
+    const tbody = document.getElementById('adminDemoSessionsBody');
+    if (!tbody) return;
+    try {
+      const rows = await sbFetch('/rest/v1/demo_sesi?select=id,device_key,ip_address,username,expires_at&order=expires_at.desc&limit=30', { method: 'GET' });
+      if (!Array.isArray(rows) || !rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Belum ada perangkat yang mengakses akun Demo.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => {
+        const exp = new Date(r.expires_at);
+        const expired = exp.getTime() <= Date.now();
+        const expStr = exp.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+        return `<tr>
+          <td><code>${escapeHtml(r.device_key)}</code><br><span style="font-size:11px; color:var(--text-soft);">Akun: ${escapeHtml(r.username)}</span></td>
+          <td>${escapeHtml(r.ip_address || '-')}</td>
+          <td>${escapeHtml(expStr)} ${expired ? '<span class="badge badge-rose">Habis</span>' : '<span class="badge badge-emerald">Aktif</span>'}</td>
+          <td><button type="button" class="btn btn-outline btn-sm" data-del-demo-ses="${escapeHtml(r.id)}">Reset Akses</button></td>
+        </tr>`;
+      }).join('');
+      tbody.querySelectorAll('[data-del-demo-ses]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await sbFetch('/rest/v1/demo_sesi?id=eq.' + encodeURIComponent(btn.dataset.delDemoSes), {
+              method: 'DELETE',
+              headers: { 'Prefer': 'return=minimal' }
+            });
+            showToast('Akses demo perangkat tersebut berhasil direset.');
+            loadAdminDemoSettings(usersList);
+          } catch (err) {
+            showToast('Gagal reset: ' + err.message);
+          }
+        });
+      });
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-soft); font-size:12px;">Tabel <code>demo_sesi</code> belum dibuat di Supabase.</td></tr>';
+    }
+  }
+
+  document.getElementById('btnSaveDemoMinutes').addEventListener('click', async () => {
+    const mins = Math.max(1, parseInt(document.getElementById('admDemoMinutes').value || 15, 10));
+    try {
+      await sbFetch('/rest/v1/pengguna_siapajar?role=eq.demo', {
+        method: 'PATCH',
+        headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ durasi_demo_menit: mins })
+      });
+      showToast(`Durasi akses akun Demo diperbarui menjadi ${mins} menit!`);
+    } catch (err) {
+      showToast('Gagal menyimpan durasi: ' + err.message);
+    }
+  });
 
   document.getElementById('btnRefreshAdminUsers').addEventListener('click', loadAdminUsersTable);
   document.getElementById('btnCloudSaveSet').addEventListener('click', () => document.getElementById('btnCloudSave').click());
@@ -5772,7 +5957,16 @@
   document.getElementById('btnCloudLoad').addEventListener('click', () => loadFromSupabase(false));
 
   if (sbSession && sbSession.username) {
-    document.getElementById('loginPortal').classList.add('hidden');
+    if (sbSession.role === 'demo' && sbSession.demo_expires_at) {
+      if (new Date(sbSession.demo_expires_at).getTime() <= Date.now()) {
+        saveSbSession(null);
+      } else {
+        document.getElementById('loginPortal').classList.add('hidden');
+        startDemoCountdown(sbSession.demo_expires_at);
+      }
+    } else {
+      document.getElementById('loginPortal').classList.add('hidden');
+    }
   }
   updateCloudStatusUI();
 
