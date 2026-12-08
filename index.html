@@ -864,8 +864,25 @@
     user-select: none !important;
   }
   body.demo-restricted.demo-blurred .app-shell {
-    filter: blur(16px);
-    transition: filter 0.1s;
+    filter: blur(22px);
+    opacity: 0.12;
+  }
+  .demo-shield {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 195;
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  body.demo-restricted.demo-blurred .demo-shield {
+    display: flex;
   }
   .demo-watermark {
     display: none;
@@ -1059,6 +1076,7 @@
     </div>
   </header>
   <div class="demo-watermark no-print" aria-hidden="true"><div class="demo-watermark-text" id="demoWatermarkText">MODE DEMO &bull; SIAPAJAR FASE A</div></div>
+  <div class="demo-shield no-print" id="demoShield"><div>Tampilan Mode Demo Dilindungi<br><span style="font-size:13px; font-weight:400; color:#cbd5e1;">Arahkan kursor kembali atau klik layar ini untuk melanjutkan melihat.</span></div></div>
   <div class="demo-banner no-print" id="demoBanner">
     Mode Demo Aktif: Anda hanya dapat melihat isi dan mencoba simulasi edit terbatas. Fitur unduh (Word/PDF/Excel/JSON), cetak, simpan ke cloud, dan hapus data dinonaktifkan.
   </div>
@@ -5216,6 +5234,18 @@
     if (isDemoUser()) document.body.classList.add('demo-blurred');
   });
   window.addEventListener('focus', () => {
+    document.body.classList.remove('demo-blurred');
+  });
+  document.addEventListener('mouseleave', () => {
+    if (isDemoUser()) document.body.classList.add('demo-blurred');
+  });
+  document.addEventListener('mouseenter', () => {
+    if (document.hasFocus()) document.body.classList.remove('demo-blurred');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (isDemoUser() && document.hidden) document.body.classList.add('demo-blurred');
+  });
+  document.getElementById('demoShield').addEventListener('click', () => {
     document.body.classList.remove('demo-blurred');
   });
 
