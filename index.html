@@ -481,6 +481,70 @@
     display: inline-block;
   }
 
+  /* Sticky Freeze Panes untuk Tabel Penilaian */
+  .nilai-scroll-wrap {
+    overflow: auto;
+    max-height: 72vh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  #nilaiTable th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+  #nilaiTable .sticky-no {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--surface);
+    min-width: 42px;
+    width: 42px;
+  }
+  #nilaiTable th.sticky-no { z-index: 6; background: var(--surface-2); }
+  #nilaiTable .sticky-nama, #absenTable .sticky-nama {
+    position: sticky;
+    left: 42px;
+    z-index: 3;
+    background: var(--surface);
+    width: 175px;
+    min-width: 175px;
+  }
+  #nilaiTable th.sticky-nama, #absenTable th.sticky-nama { z-index: 6; background: var(--surface-2); }
+  #nilaiTable .sticky-nisn, #absenTable .sticky-nisn {
+    position: sticky;
+    left: 217px;
+    z-index: 3;
+    background: var(--surface);
+    width: 115px;
+    min-width: 115px;
+    box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.1);
+  }
+  #nilaiTable th.sticky-nisn, #absenTable th.sticky-nisn { z-index: 6; background: var(--surface-2); }
+  #absenTable th { position: sticky; top: 0; z-index: 4; }
+  #absenTable .sticky-no { position: sticky; left: 0; z-index: 3; background: var(--surface); width: 42px; min-width: 42px; }
+  #absenTable th.sticky-no { z-index: 6; background: var(--surface-2); }
+  #absenTable .sticky-rekap { position: sticky; right: 0; z-index: 3; background: #f8fafc; min-width: 115px; box-shadow: -3px 0 6px -2px rgba(15, 23, 42, 0.1); }
+  #absenTable th.sticky-rekap { z-index: 6; background: #eff6ff; color: var(--primary); }
+  .abs-cell { text-align:center; cursor:pointer; font-weight:700; font-size:12px; min-width:30px; padding:6px 4px !important; user-select:none; }
+  .abs-H { background:#ecfdf5; color:#047857; }
+  .abs-S { background:#fffbeb; color:#b45309; }
+  .abs-I { background:#eff6ff; color:#1d4ed8; }
+  .abs-A { background:#fff1f2; color:#be123c; }
+  .abs-libur { background:#fee2e2 !important; color:#991b1b; cursor:not-allowed; font-size:10px; }
+  .abs-cuti { background:#ffedd5 !important; color:#9a3412; cursor:not-allowed; font-size:10px; }
+  .abs-weekend { background:#f1f5f9 !important; color:#94a3b8; cursor:not-allowed; font-size:10px; }
+  #nilaiTable .sticky-akhir {
+    position: sticky;
+    right: 0;
+    z-index: 3;
+    background: #f8fafc;
+    min-width: 92px;
+    box-shadow: -3px 0 6px -2px rgba(15, 23, 42, 0.1);
+  }
+  #nilaiTable th.sticky-akhir { z-index: 6; background: #eff6ff; color: var(--primary); }
+
   /* Stat Boxes */
   .stat-box {
     background: var(--surface);
@@ -898,13 +962,15 @@
     <button type="button" class="tab-btn" data-tab="modul"><span class="tab-num">7</span>Modul Ajar</button>
     <button type="button" class="tab-btn" data-tab="lkpd"><span class="tab-num">8</span>LKPD</button>
     <button type="button" class="tab-btn" data-tab="kktp"><span class="tab-num">9</span>KKTP</button>
+    <button type="button" class="tab-btn" data-tab="penilaian"><span class="tab-num">10</span>Daftar Penilaian</button>
+    <button type="button" class="tab-btn" data-tab="absen"><span class="tab-num">11</span>Absen Siswa</button>
 
     <div class="nav-group-label">Output Dokumen</div>
-    <button type="button" class="tab-btn" data-tab="cetak"><span class="tab-num">10</span>Pratinjau &amp; Cetak</button>
-    <button type="button" class="tab-btn" data-tab="riwayat"><span class="tab-num">11</span>Riwayat Database</button>
+    <button type="button" class="tab-btn" data-tab="cetak"><span class="tab-num">12</span>Pratinjau &amp; Cetak</button>
+    <button type="button" class="tab-btn" data-tab="riwayat"><span class="tab-num">13</span>Riwayat Database</button>
 
     <div class="nav-group-label">Akun &amp; Sistem</div>
-    <button type="button" class="tab-btn" data-tab="pengaturan"><span class="tab-num">12</span>Pengaturan &amp; Akun</button>
+    <button type="button" class="tab-btn" data-tab="pengaturan"><span class="tab-num">14</span>Pengaturan &amp; Akun</button>
   </nav>
 
   <div class="sidebar-footer">
@@ -1609,6 +1675,161 @@
     </div>
   </section>
 
+  <!-- TAB 10: DAFTAR PENILAIAN -->
+  <section id="panel-penilaian" class="tab-panel">
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="stat-box">
+        <div class="stat-label">Jumlah Siswa</div>
+        <div class="stat-val" id="nilaiStatSiswa">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Rata-rata Kelas</div>
+        <div class="stat-val" id="nilaiStatAvg">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Tuntas (&ge; 66)</div>
+        <div class="stat-val" id="nilaiStatTuntas" style="color:var(--emerald);">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Perlu Bimbingan (&lt; 66)</div>
+        <div class="stat-val" id="nilaiStatRemedial" style="color:var(--rose);">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Daftar Penilaian Sumatif per TP, STS, SAS &amp; Nilai Akhir</h2>
+          <p class="card-desc">Pilih mata pelajaran, kelas, dan semester di bawah; daftar nama siswa otomatis dipakai bersama di semua mapel.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddSiswa">+ Tambah Siswa</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnBatchSiswa">Tempel Daftar Nama/NISN</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAddColTp">+ Tambah Kolom TP</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnSyncColTp">Sinkron Kolom dari ATP</button>
+          <button type="button" class="btn btn-emerald btn-sm" id="btnExportNilaiCsv">Unduh Excel/CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnPrintNilai">Cetak / Word</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px; padding:10px 12px; background:var(--primary-light); border:1px solid var(--primary-border); border-radius:var(--radius-sm);">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="nilaiSelMapel">Mata Pelajaran</label>
+          <select id="nilaiSelMapel">
+            <option value="bindo">Bahasa Indonesia</option>
+            <option value="mtk">Matematika</option>
+            <option value="pancasila">Pendidikan Pancasila</option>
+            <option value="pjok">PJOK</option>
+            <option value="senirupa">Seni Rupa</option>
+            <option value="pai">Pendidikan Agama Islam &amp; Budi Pekerti</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="nilaiSelKelas">Kelas (Fase A)</label>
+          <select id="nilaiSelKelas">
+            <option value="1">Kelas 1</option>
+            <option value="2">Kelas 2</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="nilaiSelSmt">Semester</label>
+          <select id="nilaiSelSmt">
+            <option value="1">Semester 1 (Ganjil)</option>
+            <option value="2">Semester 2 (Genap)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mode Rumus & Pembobotan Persentase -->
+      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <strong style="font-size:13px;">Rumus Nilai Akhir:</strong>
+            <button type="button" class="subtab-btn active" id="btnModeBagi3">Rata-rata Sama: (Rata2 TP + STS + SAS) / 3</button>
+            <button type="button" class="subtab-btn" id="btnModeBobot">Pembobotan Persentase (%)</button>
+          </div>
+          <div id="bobotInputsWrap" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="margin:0;">TP (%):</label>
+            <input type="number" id="inpBobotTp" min="0" max="100" value="40" style="width:62px; padding:4px 6px;">
+            <label style="margin:0;">STS (%):</label>
+            <input type="number" id="inpBobotSts" min="0" max="100" value="30" style="width:62px; padding:4px 6px;">
+            <label style="margin:0;">SAS (%):</label>
+            <input type="number" id="inpBobotSas" min="0" max="100" value="30" style="width:62px; padding:4px 6px;">
+            <span id="bobotTotalBadge" class="badge badge-emerald">Total: 100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nilai-scroll-wrap">
+        <table id="nilaiTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 11: ABSEN SISWA (OTOMATIS DARI DAFTAR SISWA + SKB 3 MENTERI 2027) -->
+  <section id="panel-absen" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Absensi Bulanan Siswa (Terintegrasi SKB 3 Menteri 2027)</h2>
+          <p class="card-desc">Daftar Nama &amp; NISN diambil otomatis dari menu Daftar Penilaian. Klik tanggal efektif untuk mengganti status: <strong>H</strong> (Hadir) &rarr; <strong>S</strong> (Sakit) &rarr; <strong>I</strong> (Izin) &rarr; <strong>A</strong> (Alpa).</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-emerald btn-sm" id="btnHadirSemua">Hadir Semua (Hari Efektif)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportAbsenCsv">Unduh Excel/CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnPrintAbsen">Cetak / Word</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:12px; padding:10px 12px; background:var(--primary-light); border:1px solid var(--primary-border); border-radius:var(--radius-sm);">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="absSelKelas">Kelas (Fase A)</label>
+          <select id="absSelKelas">
+            <option value="1">Kelas 1</option>
+            <option value="2">Kelas 2</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="absSelBulan">Bulan</label>
+          <select id="absSelBulan">
+            <option value="0">Januari</option>
+            <option value="1">Februari</option>
+            <option value="2">Maret</option>
+            <option value="3">April</option>
+            <option value="4">Mei</option>
+            <option value="5">Juni</option>
+            <option value="6">Juli</option>
+            <option value="7">Agustus</option>
+            <option value="8">September</option>
+            <option value="9">Oktober</option>
+            <option value="10">November</option>
+            <option value="11">Desember</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="absSelTahun">Tahun</label>
+          <select id="absSelTahun">
+            <option value="2027" selected>2027 (SKB 3 Menteri)</option>
+            <option value="2026">2026</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="absSelHariKerja">Hari Sekolah</label>
+          <select id="absSelHariKerja">
+            <option value="5">5 Hari (Senin–Jumat)</option>
+            <option value="6">6 Hari (Senin–Sabtu)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="nilai-scroll-wrap" style="margin-bottom:12px;">
+        <table id="absenTable"></table>
+      </div>
+
+      <div id="absHolidayNotes" class="callout callout-amber" style="margin-bottom:0;"></div>
+    </div>
+  </section>
+
   <!-- TAB 8: PRATINJAU & CETAK -->
   <section id="panel-cetak" class="tab-panel">
     <div class="card no-print">
@@ -1625,6 +1846,8 @@
             <option value="protapromes">Hanya Prota &amp; Promes</option>
             <option value="modul">Hanya Modul Ajar Deep Learning</option>
             <option value="lkpd">Hanya LKPD Berdiferensiasi</option>
+            <option value="penilaian">Hanya Daftar Penilaian Siswa</option>
+            <option value="absen">Hanya Absen Siswa Bulanan</option>
           </select>
           <select id="selPaperSize" style="width:auto;">
             <option value="A4">Kertas A4</option>
@@ -2226,6 +2449,8 @@
       if (tab === 'prota') renderProta();
       if (tab === 'promes') renderPromes();
       if (tab === 'lkpd') renderLkpdTab();
+      if (tab === 'penilaian') renderPenilaian();
+      if (tab === 'absen') renderAbsen();
       if (tab === 'cetak') renderPrintPreview();
       if (tab === 'riwayat') fetchHistory();
       if (tab === 'pengaturan') renderPengaturanTab();
@@ -3423,6 +3648,61 @@
       html += buildLkpdSheetsHtml('all');
     }
 
+    if (sec === 'all' || sec === 'penilaian') {
+      const pn = ensurePenilaian();
+      const cols = pn.tpCols || [];
+      html += `<div class="${sec === 'all' ? 'page-break' : ''}"></div>`;
+      const nCtx = getNilaiContext();
+      const nMapelName = MAPEL_NAMES[nCtx.mapel] || nCtx.mapel;
+      html += `<div class="doc-sec-title">8. Daftar Penilaian — ${escapeHtml(nMapelName)} (Kelas ${nCtx.kelas} / Smt ${nCtx.smt})</div>`;
+      html += `<p style="font-size:10pt; margin:0 0 8px 0;"><strong>Rumus Nilai Akhir:</strong> ${pn.mode === 'bobot' ? `Pembobotan (${pn.bobotTp}% Rata-rata TP + ${pn.bobotSts}% STS + ${pn.bobotSas}% SAS)` : '(Rata-rata TP Harian + STS + SAS) / 3'}</p>`;
+      html += `<table class="doc-table"><thead><tr><th style="width:32px;">No</th><th>Nama Siswa</th><th style="width:95px;">NISN</th>`;
+      cols.forEach(c => { html += `<th style="text-align:center;">${escapeHtml(c)}</th>`; });
+      html += `<th style="text-align:center;">Rata2 TP</th><th style="text-align:center;">STS</th><th style="text-align:center;">SAS</th><th style="text-align:center;">Nilai Akhir</th><th>Predikat</th></tr></thead><tbody>`;
+      (pn.students || []).forEach((st, idx) => {
+        const calc = calcStudentScores(st, pn);
+        html += `<tr><td>${idx + 1}</td><td>${escapeHtml(st.nama)}</td><td>${escapeHtml(st.nisn || '-')}</td>`;
+        cols.forEach(c => {
+          const v = (st.tpScores && st.tpScores[c] !== undefined && st.tpScores[c] !== '') ? st.tpScores[c] : '-';
+          html += `<td style="text-align:center;">${v}</td>`;
+        });
+        html += `<td style="text-align:center;"><strong>${calc.avgTpTxt}</strong></td><td style="text-align:center;">${st.sts !== '' && st.sts !== undefined ? st.sts : '-'}</td><td style="text-align:center;">${st.sas !== '' && st.sas !== undefined ? st.sas : '-'}</td><td style="text-align:center;"><strong>${calc.finalTxt}</strong></td><td>${calc.predikat}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+    }
+
+    if (sec === 'absen') {
+      const aCtx = getAbsenContext();
+      const ym = `${aCtx.tahun}-${String(aCtx.bulan + 1).padStart(2, '0')}`;
+      const daysInMonth = new Date(aCtx.tahun, aCtx.bulan + 1, 0).getDate();
+      const monthName = BULAN_NAMES[aCtx.bulan];
+      const roster = getRosterForKelas(aCtx.kelas);
+      const abData = ensureAbsenData(aCtx.kelas, ym);
+      html += `<div class="doc-sec-title">Daftar Hadir Siswa — Kelas ${aCtx.kelas} (${monthName} ${aCtx.tahun})</div>`;
+      html += `<table class="doc-table" style="font-size:8.5pt;"><thead><tr><th>No</th><th>Nama Siswa</th><th>NISN</th>`;
+      for (let d = 1; d <= daysInMonth; d++) html += `<th style="text-align:center; padding:2px;">${d}</th>`;
+      html += `<th>H</th><th>S</th><th>I</th><th>A</th></tr></thead><tbody>`;
+      roster.forEach((st, si) => {
+        const rec = abData[st.id] || {};
+        let cH = 0, cS = 0, cI = 0, cA = 0;
+        html += `<tr><td>${si + 1}</td><td>${escapeHtml(st.nama)}</td><td>${escapeHtml(st.nisn || '-')}</td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${ym}-${String(d).padStart(2, '0')}`;
+          const hol = getHolidayInfo2027(ds, aCtx.hariKerja);
+          let val = hol ? 'L' : (rec[String(d)] || '');
+          if (val === 'H') cH++; else if (val === 'S') cS++; else if (val === 'I') cI++; else if (val === 'A') cA++;
+          html += `<td style="text-align:center; padding:2px; ${hol ? 'background:#fee2e2;' : ''}">${val}</td>`;
+        }
+        html += `<td style="text-align:center;">${cH}</td><td style="text-align:center;">${cS}</td><td style="text-align:center;">${cI}</td><td style="text-align:center;">${cA}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      const holList = getMonthHolidays2027(aCtx.tahun, aCtx.bulan);
+      if (holList.length) {
+        html += `<p style="font-size:9.5pt;"><strong>Hari Libur &amp; Cuti Bersama Bulan ${monthName} ${aCtx.tahun} (SKB 3 Menteri):</strong> ` +
+          holList.map(h => `${h.tgl}: ${escapeHtml(h.ket)} (${h.jenis})`).join('; ') + `</p>`;
+      }
+    }
+
     html += `
       <div class="doc-sign">
         <div class="doc-sign-box">
@@ -3451,6 +3731,8 @@
   document.getElementById('btnQuickPrint').addEventListener('click', doPrint);
   document.getElementById('btnExportWord').addEventListener('click', () => {
     renderLkpdTab();
+    renderPenilaian();
+    renderAbsen();
     renderPrintPreview();
     const paper = document.getElementById('selPaperSize').value;
     const pageSizeCss = paper === 'F4' ? '21.5cm 33cm' : '21cm 29.7cm';
@@ -4092,6 +4374,676 @@
   document.getElementById('btnWordLkpd').addEventListener('click', () => {
     document.getElementById('selPrintSection').value = 'lkpd';
     document.getElementById('btnExportWord').click();
+  });
+
+  let nilaiContext = null;
+
+  function getNilaiContext() {
+    if (!nilaiContext) {
+      nilaiContext = {
+        mapel: state.identitas.mapel || 'bindo',
+        kelas: state.identitas.kelas || '1',
+        smt: state.identitas.semester || '1'
+      };
+    }
+    return nilaiContext;
+  }
+
+  function getDefaultTpColsFor(mapel, kelas, smt) {
+    if (mapel === state.identitas.mapel) {
+      const cols = state.tps.filter(t => t.kelas === kelas && String(t.smt) === String(smt)).map(t => t.kode);
+      if (cols.length) return cols;
+    }
+    const preset = PRESETS[mapel];
+    if (preset && preset.tps) {
+      const cols = preset.tps.filter(t => t.kelas === kelas && String(t.smt) === String(smt)).map(t => t.kode);
+      if (cols.length) return cols;
+    }
+    return ['TP-1', 'TP-2', 'TP-3'];
+  }
+
+  function ensurePenilaian() {
+    const ctx = getNilaiContext();
+    const key = `${ctx.mapel}_${ctx.kelas}_${ctx.smt}`;
+    if (!state.penilaianByKey) state.penilaianByKey = {};
+
+    // Migrasi data lama jika sebelumnya sudah mengisi state.penilaian
+    if (state.penilaian && !state.penilaianByKey[key]) {
+      state.penilaianByKey[key] = state.penilaian;
+      delete state.penilaian;
+    }
+
+    if (!state.penilaianRoster) {
+      state.penilaianRoster = {};
+    }
+    if (!state.penilaianRoster[ctx.kelas]) {
+      const existingStudents = (state.penilaianByKey[key] && state.penilaianByKey[key].students) || [
+        { id: 's1', nama: 'Ahmad Fauzan', nisn: '0181234501' },
+        { id: 's2', nama: 'Aisyah Putri', nisn: '0181234502' },
+        { id: 's3', nama: 'Budi Santoso', nisn: '0181234503' }
+      ];
+      state.penilaianRoster[ctx.kelas] = existingStudents.map(st => ({ id: st.id, nama: st.nama, nisn: st.nisn || '' }));
+    }
+
+    if (!state.penilaianByKey[key]) {
+      const initCols = getDefaultTpColsFor(ctx.mapel, ctx.kelas, ctx.smt);
+      state.penilaianByKey[key] = {
+        mode: 'bagi3',
+        bobotTp: 40,
+        bobotSts: 30,
+        bobotSas: 30,
+        tpCols: initCols,
+        students: state.penilaianRoster[ctx.kelas].map(r => ({
+          id: r.id,
+          nama: r.nama,
+          nisn: r.nisn,
+          tpScores: {},
+          sts: '',
+          sas: ''
+        }))
+      };
+    } else {
+      // Sinkronkan daftar siswa bersama per kelas tanpa menghapus nilai yang sudah ada
+      const pnObj = state.penilaianByKey[key];
+      const byId = new Map((pnObj.students || []).map(st => [st.id, st]));
+      pnObj.students = state.penilaianRoster[ctx.kelas].map(r => {
+        const old = byId.get(r.id);
+        return old ? { ...old, nama: r.nama, nisn: r.nisn } : { id: r.id, nama: r.nama, nisn: r.nisn, tpScores: {}, sts: '', sas: '' };
+      });
+    }
+
+    return state.penilaianByKey[key];
+  }
+
+  function calcStudentScores(st, pn) {
+    const cols = pn.tpCols || [];
+    let sumTp = 0, cntTp = 0;
+    cols.forEach(c => {
+      const raw = st.tpScores ? st.tpScores[c] : '';
+      if (raw !== '' && raw !== undefined && raw !== null && !isNaN(Number(raw))) {
+        sumTp += Number(raw);
+        cntTp++;
+      }
+    });
+    const avgTp = cntTp > 0 ? (sumTp / cntTp) : null;
+    const sts = (st.sts !== '' && st.sts !== undefined && !isNaN(Number(st.sts))) ? Number(st.sts) : null;
+    const sas = (st.sas !== '' && st.sas !== undefined && !isNaN(Number(st.sas))) ? Number(st.sas) : null;
+
+    let finalScore = null;
+    if (avgTp !== null || sts !== null || sas !== null) {
+      const vTp = avgTp !== null ? avgTp : 0;
+      const vSts = sts !== null ? sts : 0;
+      const vSas = sas !== null ? sas : 0;
+      if (pn.mode === 'bobot') {
+        const totW = (Number(pn.bobotTp) || 0) + (Number(pn.bobotSts) || 0) + (Number(pn.bobotSas) || 0) || 100;
+        finalScore = ((vTp * (Number(pn.bobotTp) || 0)) + (vSts * (Number(pn.bobotSts) || 0)) + (vSas * (Number(pn.bobotSas) || 0))) / totW;
+      } else {
+        finalScore = (vTp + vSts + vSas) / 3;
+      }
+    }
+
+    let predikat = '-';
+    let badgeClass = 'badge-blue';
+    if (finalScore !== null) {
+      if (finalScore <= 40) { predikat = 'Perlu Bimbingan'; badgeClass = 'badge-rose'; }
+      else if (finalScore <= 65) { predikat = 'Cukup'; badgeClass = 'badge-amber'; }
+      else if (finalScore <= 85) { predikat = 'Baik (Tuntas)'; badgeClass = 'badge-emerald'; }
+      else { predikat = 'Sangat Baik'; badgeClass = 'badge-blue'; }
+    }
+
+    return {
+      avgTp,
+      avgTpTxt: avgTp !== null ? avgTp.toFixed(1) : '-',
+      finalScore,
+      finalTxt: finalScore !== null ? finalScore.toFixed(1) : '-',
+      predikat,
+      badgeClass
+    };
+  }
+
+  function renderPenilaianStats() {
+    const pn = ensurePenilaian();
+    const list = pn.students || [];
+    let sumFinal = 0, cntFinal = 0, tuntas = 0, remedial = 0;
+    list.forEach(st => {
+      const c = calcStudentScores(st, pn);
+      if (c.finalScore !== null) {
+        sumFinal += c.finalScore;
+        cntFinal++;
+        if (c.finalScore >= 66) tuntas++;
+        else remedial++;
+      }
+    });
+    document.getElementById('nilaiStatSiswa').textContent = list.length;
+    document.getElementById('nilaiStatAvg').textContent = cntFinal ? (sumFinal / cntFinal).toFixed(1) : '0';
+    document.getElementById('nilaiStatTuntas').textContent = tuntas;
+    document.getElementById('nilaiStatRemedial').textContent = remedial;
+  }
+
+  function renderPenilaian() {
+    const ctx = getNilaiContext();
+    const selM = document.getElementById('nilaiSelMapel');
+    const selK = document.getElementById('nilaiSelKelas');
+    const selS = document.getElementById('nilaiSelSmt');
+    if (selM) selM.value = ctx.mapel;
+    if (selK) selK.value = ctx.kelas;
+    if (selS) selS.value = ctx.smt;
+    const pn = ensurePenilaian();
+    const isBobot = pn.mode === 'bobot';
+    document.getElementById('btnModeBagi3').classList.toggle('active', !isBobot);
+    document.getElementById('btnModeBobot').classList.toggle('active', isBobot);
+    document.getElementById('bobotInputsWrap').style.display = isBobot ? 'flex' : 'none';
+    document.getElementById('inpBobotTp').value = pn.bobotTp;
+    document.getElementById('inpBobotSts').value = pn.bobotSts;
+    document.getElementById('inpBobotSas').value = pn.bobotSas;
+    const totBobot = (Number(pn.bobotTp) || 0) + (Number(pn.bobotSts) || 0) + (Number(pn.bobotSas) || 0);
+    const bBadge = document.getElementById('bobotTotalBadge');
+    bBadge.textContent = `Total: ${totBobot}%`;
+    bBadge.className = 'badge ' + (totBobot === 100 ? 'badge-emerald' : 'badge-rose');
+
+    const cols = pn.tpCols || [];
+    const tbl = document.getElementById('nilaiTable');
+
+    let head = `<thead><tr>
+      <th class="sticky-no">No</th>
+      <th class="sticky-nama">Nama Siswa</th>
+      <th class="sticky-nisn">NISN</th>`;
+    cols.forEach((c, ci) => {
+      head += `<th style="min-width:86px; text-align:center;">
+        <div style="display:flex; align-items:center; justify-content:center; gap:4px;">
+          <span>${escapeHtml(c)}</span>
+          ${cols.length > 1 ? `<button type="button" class="btn btn-danger-soft btn-sm" data-del-col="${ci}" style="padding:1px 5px; font-size:10px;" title="Hapus Kolom ${escapeHtml(c)}">&times;</button>` : ''}
+        </div>
+      </th>`;
+    });
+    head += `<th style="width:82px; text-align:center;">Rata2 TP</th>
+      <th style="width:76px; text-align:center;">STS</th>
+      <th style="width:76px; text-align:center;">SAS</th>
+      <th style="width:125px;">Keterangan</th>
+      <th style="width:65px;">Aksi</th>
+      <th class="sticky-akhir" style="text-align:center;">Nilai Akhir</th>
+    </tr></thead>`;
+
+    let body = '<tbody>';
+    if (!pn.students.length) {
+      body += `<tr><td colspan="${9 + cols.length}" style="text-align:center; color:var(--text-soft); padding:18px;">Belum ada data siswa. Klik <strong>+ Tambah Siswa</strong> atau <strong>Tempel Daftar Nama/NISN</strong>.</td></tr>`;
+    } else {
+      pn.students.forEach((st, si) => {
+        const calc = calcStudentScores(st, pn);
+        body += `<tr>
+          <td class="sticky-no">${si + 1}</td>
+          <td class="sticky-nama"><input type="text" value="${escapeHtml(st.nama)}" data-st-nama="${si}" style="padding:5px 7px; font-size:13px;"></td>
+          <td class="sticky-nisn"><input type="text" value="${escapeHtml(st.nisn || '')}" data-st-nisn="${si}" placeholder="NISN" style="padding:5px 7px; font-size:13px;"></td>`;
+        cols.forEach(c => {
+          const v = (st.tpScores && st.tpScores[c] !== undefined) ? st.tpScores[c] : '';
+          body += `<td style="text-align:center;"><input type="number" min="0" max="100" value="${v}" data-st-tp="${si}" data-col="${escapeHtml(c)}" style="width:66px; padding:5px; text-align:center;"></td>`;
+        });
+        body += `<td style="text-align:center; font-weight:700;" id="avgTp-${si}">${calc.avgTpTxt}</td>
+          <td style="text-align:center;"><input type="number" min="0" max="100" value="${st.sts !== undefined ? st.sts : ''}" data-st-sts="${si}" style="width:66px; padding:5px; text-align:center;"></td>
+          <td style="text-align:center;"><input type="number" min="0" max="100" value="${st.sas !== undefined ? st.sas : ''}" data-st-sas="${si}" style="width:66px; padding:5px; text-align:center;"></td>
+          <td id="pred-${si}"><span class="badge ${calc.badgeClass}">${calc.predikat}</span></td>
+          <td><button type="button" class="btn btn-danger-soft btn-sm" data-del-st="${si}">Hapus</button></td>
+          <td class="sticky-akhir" style="text-align:center; font-weight:800; font-size:14px;" id="final-${si}">${calc.finalTxt}</td>
+        </tr>`;
+      });
+    }
+    body += '</tbody>';
+    tbl.innerHTML = head + body;
+    renderPenilaianStats();
+
+    function refreshRowCalc(si) {
+      const calc = calcStudentScores(pn.students[si], pn);
+      const avgEl = document.getElementById('avgTp-' + si);
+      const finEl = document.getElementById('final-' + si);
+      const predEl = document.getElementById('pred-' + si);
+      if (avgEl) avgEl.textContent = calc.avgTpTxt;
+      if (finEl) finEl.textContent = calc.finalTxt;
+      if (predEl) predEl.innerHTML = `<span class="badge ${calc.badgeClass}">${calc.predikat}</span>`;
+      renderPenilaianStats();
+    }
+
+    tbl.querySelectorAll('[data-st-nama]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const idx = parseInt(inp.dataset.stNama, 10);
+        pn.students[idx].nama = inp.value;
+        const ctx = getNilaiContext();
+        if (state.penilaianRoster && state.penilaianRoster[ctx.kelas] && state.penilaianRoster[ctx.kelas][idx]) state.penilaianRoster[ctx.kelas][idx].nama = inp.value;
+        saveState();
+      });
+    });
+    tbl.querySelectorAll('[data-st-nisn]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const idx = parseInt(inp.dataset.stNisn, 10);
+        pn.students[idx].nisn = inp.value;
+        const ctx = getNilaiContext();
+        if (state.penilaianRoster && state.penilaianRoster[ctx.kelas] && state.penilaianRoster[ctx.kelas][idx]) state.penilaianRoster[ctx.kelas][idx].nisn = inp.value;
+        saveState();
+      });
+    });
+    tbl.querySelectorAll('[data-st-tp]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const si = parseInt(inp.dataset.stTp, 10);
+        const col = inp.dataset.col;
+        pn.students[si].tpScores = pn.students[si].tpScores || {};
+        pn.students[si].tpScores[col] = inp.value === '' ? '' : Math.min(100, Math.max(0, Number(inp.value)));
+        saveState();
+        refreshRowCalc(si);
+      });
+    });
+    tbl.querySelectorAll('[data-st-sts]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const si = parseInt(inp.dataset.stSts, 10);
+        pn.students[si].sts = inp.value === '' ? '' : Math.min(100, Math.max(0, Number(inp.value)));
+        saveState();
+        refreshRowCalc(si);
+      });
+    });
+    tbl.querySelectorAll('[data-st-sas]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const si = parseInt(inp.dataset.stSas, 10);
+        pn.students[si].sas = inp.value === '' ? '' : Math.min(100, Math.max(0, Number(inp.value)));
+        saveState();
+        refreshRowCalc(si);
+      });
+    });
+    tbl.querySelectorAll('[data-del-st]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const si = parseInt(btn.dataset.delSt, 10);
+        const removed = pn.students.splice(si, 1)[0];
+        const ctx = getNilaiContext();
+        if (removed && state.penilaianRoster && state.penilaianRoster[ctx.kelas]) {
+          state.penilaianRoster[ctx.kelas] = state.penilaianRoster[ctx.kelas].filter(r => r.id !== removed.id);
+        }
+        saveState();
+        renderPenilaian();
+      });
+    });
+    tbl.querySelectorAll('[data-del-col]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ci = parseInt(btn.dataset.delCol, 10);
+        const colName = pn.tpCols[ci];
+        pn.tpCols.splice(ci, 1);
+        saveState();
+        renderPenilaian();
+        showToast(`Kolom ${colName} dihapus.`);
+      });
+    });
+  }
+
+  document.getElementById('btnModeBagi3').addEventListener('click', () => {
+    const pn = ensurePenilaian();
+    pn.mode = 'bagi3';
+    saveState();
+    renderPenilaian();
+  });
+  document.getElementById('btnModeBobot').addEventListener('click', () => {
+    const pn = ensurePenilaian();
+    pn.mode = 'bobot';
+    saveState();
+    renderPenilaian();
+  });
+  ['inpBobotTp', 'inpBobotSts', 'inpBobotSas'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const pn = ensurePenilaian();
+      pn.bobotTp = Math.max(0, parseInt(document.getElementById('inpBobotTp').value || 0, 10));
+      pn.bobotSts = Math.max(0, parseInt(document.getElementById('inpBobotSts').value || 0, 10));
+      pn.bobotSas = Math.max(0, parseInt(document.getElementById('inpBobotSas').value || 0, 10));
+      saveState();
+      renderPenilaian();
+    });
+  });
+
+  ['nilaiSelMapel', 'nilaiSelKelas', 'nilaiSelSmt'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      nilaiContext = {
+        mapel: document.getElementById('nilaiSelMapel').value,
+        kelas: document.getElementById('nilaiSelKelas').value,
+        smt: document.getElementById('nilaiSelSmt').value
+      };
+      renderPenilaian();
+    });
+  });
+
+  document.getElementById('btnAddSiswa').addEventListener('click', () => {
+    const ctx = getNilaiContext();
+    const pn = ensurePenilaian();
+    const newId = 's' + Date.now();
+    const nama = 'Siswa Baru ' + (pn.students.length + 1);
+    state.penilaianRoster[ctx.kelas].push({ id: newId, nama, nisn: '' });
+    saveState();
+    renderPenilaian();
+  });
+
+  document.getElementById('btnBatchSiswa').addEventListener('click', () => {
+    openModal({
+      title: 'Tempel Daftar Nama & NISN Siswa',
+      message: 'Masukkan satu siswa per baris dengan format: Nama Siswa, NISN (contoh: Siti Rahma, 0181234567).',
+      formHtml: `<div class="form-group"><label>Daftar Siswa</label><textarea id="inpBatchSiswa" rows="7" placeholder="Ahmad Fauzan, 0181234501&#10;Aisyah Putri, 0181234502"></textarea></div>`,
+      confirmText: 'Tambahkan ke Daftar',
+      onConfirm: () => {
+        const raw = document.getElementById('inpBatchSiswa').value.trim();
+        if (!raw) return;
+        const pn = ensurePenilaian();
+        let added = 0;
+        raw.split(/\r?\n/).forEach(line => {
+          const t = line.trim();
+          if (!t) return;
+          const parts = t.split(/[,;\t]+/);
+          const nama = (parts[0] || '').trim();
+          const nisn = (parts[1] || '').trim();
+          if (nama) {
+            const ctx = getNilaiContext();
+            state.penilaianRoster[ctx.kelas].push({ id: 's' + Date.now() + '_' + added, nama, nisn });
+            added++;
+          }
+        });
+        saveState();
+        renderPenilaian();
+        showToast(`${added} siswa berhasil ditambahkan.`);
+      }
+    });
+  });
+
+  document.getElementById('btnAddColTp').addEventListener('click', () => {
+    const pn = ensurePenilaian();
+    const nextNum = (pn.tpCols ? pn.tpCols.length : 0) + 1;
+    openModal({
+      title: 'Tambah Kolom Nilai TP',
+      message: 'Masukkan kode/nama singkat TP (contoh: TP-4 atau BI-1.4).',
+      formHtml: `<div class="form-group"><label>Nama Kolom TP</label><input type="text" id="inpNewColTp" value="TP-${nextNum}"></div>`,
+      confirmText: 'Tambah Kolom',
+      onConfirm: () => {
+        const name = document.getElementById('inpNewColTp').value.trim();
+        if (!name) return;
+        if (!pn.tpCols.includes(name)) pn.tpCols.push(name);
+        saveState();
+        renderPenilaian();
+        showToast(`Kolom ${name} ditambahkan.`);
+      }
+    });
+  });
+
+  document.getElementById('btnSyncColTp').addEventListener('click', () => {
+    const ctx = getNilaiContext();
+    const pn = ensurePenilaian();
+    const tpCodes = getDefaultTpColsFor(ctx.mapel, ctx.kelas, ctx.smt);
+    if (!tpCodes.length) {
+      showToast(`Belum ada TP pada Kelas ${kls} Semester ${smt}.`);
+      return;
+    }
+    tpCodes.forEach(c => { if (!pn.tpCols.includes(c)) pn.tpCols.push(c); });
+    saveState();
+    renderPenilaian();
+    showToast('Kolom nilai TP disinkronkan dari ATP aktif.');
+  });
+
+  document.getElementById('btnExportNilaiCsv').addEventListener('click', () => {
+    const pn = ensurePenilaian();
+    const cols = pn.tpCols || [];
+    const header = ['No', 'Nama Siswa', 'NISN', ...cols, 'Rata-rata TP', 'STS', 'SAS', 'Nilai Akhir', 'Predikat'];
+    const rows = [header.join(',')];
+    (pn.students || []).forEach((st, i) => {
+      const calc = calcStudentScores(st, pn);
+      const tpVals = cols.map(c => (st.tpScores && st.tpScores[c] !== undefined && st.tpScores[c] !== '') ? st.tpScores[c] : '');
+      const line = [
+        i + 1,
+        '"' + String(st.nama || '').replace(/"/g, '""') + '"',
+        '"' + String(st.nisn || '').replace(/"/g, '""') + '"',
+        ...tpVals,
+        calc.avgTpTxt === '-' ? '' : calc.avgTpTxt,
+        st.sts !== undefined ? st.sts : '',
+        st.sas !== undefined ? st.sas : '',
+        calc.finalTxt === '-' ? '' : calc.finalTxt,
+        '"' + calc.predikat + '"'
+      ];
+      rows.push(line.join(','));
+    });
+    const blob = new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const ctx = getNilaiContext();
+    a.download = `daftar-nilai-${ctx.mapel}-kls${ctx.kelas}-smt${ctx.smt}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Daftar nilai CSV (siap buka di Excel) berhasil diunduh!');
+  });
+
+  document.getElementById('btnPrintNilai').addEventListener('click', () => {
+    document.getElementById('selPrintSection').value = 'penilaian';
+    document.querySelector('[data-tab="cetak"]').click();
+  });
+
+  const BULAN_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  // SKB 3 Menteri Nomor 1205/2026, Nomor 3/2026, Nomor 2/2026 (Resmi Setneg RI)
+  const LIBUR_SKB_2027 = {
+    '2027-01-01': { jenis: 'Libur Nasional', ket: 'Tahun Baru 2027 Masehi' },
+    '2027-01-05': { jenis: 'Libur Nasional', ket: 'Isra Mikraj Nabi Muhammad saw. 1448 H' },
+    '2027-02-05': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Tahun Baru Imlek 2578' },
+    '2027-02-06': { jenis: 'Libur Nasional', ket: 'Tahun Baru Imlek 2578 Kongzili' },
+    '2027-03-08': { jenis: 'Libur Nasional', ket: 'Hari Suci Nyepi Tahun Baru Saka 1949' },
+    '2027-03-09': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Idulfitri 1448 H' },
+    '2027-03-10': { jenis: 'Libur Nasional', ket: 'Hari Raya Idulfitri 1448 Hijriah' },
+    '2027-03-11': { jenis: 'Libur Nasional', ket: 'Hari Raya Idulfitri 1448 Hijriah' },
+    '2027-03-12': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Idulfitri 1448 H' },
+    '2027-03-15': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Idulfitri 1448 H' },
+    '2027-03-25': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Wafat Yesus Kristus' },
+    '2027-03-26': { jenis: 'Libur Nasional', ket: 'Wafat Yesus Kristus' },
+    '2027-03-28': { jenis: 'Libur Nasional', ket: 'Hari Kebangkitan Yesus Kristus (Paskah)' },
+    '2027-05-01': { jenis: 'Libur Nasional', ket: 'Hari Buruh Internasional' },
+    '2027-05-06': { jenis: 'Libur Nasional', ket: 'Kenaikan Yesus Kristus' },
+    '2027-05-17': { jenis: 'Libur Nasional', ket: 'Hari Raya Iduladha 1448 Hijriah' },
+    '2027-05-18': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Iduladha 1448 H' },
+    '2027-05-19': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Waisak 2571 BE' },
+    '2027-05-20': { jenis: 'Libur Nasional', ket: 'Hari Raya Waisak 2571 BE' },
+    '2027-06-01': { jenis: 'Libur Nasional', ket: 'Hari Lahir Pancasila' },
+    '2027-06-06': { jenis: 'Libur Nasional', ket: '1 Muharam Tahun Baru Islam 1449 H' },
+    '2027-08-15': { jenis: 'Libur Nasional', ket: 'Maulid Nabi Muhammad saw.' },
+    '2027-08-17': { jenis: 'Libur Nasional', ket: 'Proklamasi Kemerdekaan RI' },
+    '2027-12-24': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Kelahiran Yesus Kristus' },
+    '2027-12-25': { jenis: 'Libur Nasional', ket: 'Kelahiran Yesus Kristus (Natal)' },
+    '2027-12-26': { jenis: 'Libur Nasional', ket: 'Isra Mikraj Nabi Muhammad saw. 1449 H' }
+  };
+
+  let absenContext = null;
+  function getAbsenContext() {
+    if (!absenContext) {
+      absenContext = {
+        kelas: state.identitas.kelas || '1',
+        bulan: 0,
+        tahun: 2027,
+        hariKerja: 5
+      };
+    }
+    return absenContext;
+  }
+
+  function getRosterForKelas(kls) {
+    ensurePenilaian();
+    if (!state.penilaianRoster) state.penilaianRoster = {};
+    if (!state.penilaianRoster[kls]) {
+      state.penilaianRoster[kls] = [
+        { id: 's1', nama: 'Ahmad Fauzan', nisn: '0181234501' },
+        { id: 's2', nama: 'Aisyah Putri', nisn: '0181234502' },
+        { id: 's3', nama: 'Budi Santoso', nisn: '0181234503' }
+      ];
+    }
+    return state.penilaianRoster[kls];
+  }
+
+  function ensureAbsenData(kls, ym) {
+    if (!state.absensi) state.absensi = {};
+    const key = `${kls}_${ym}`;
+    if (!state.absensi[key]) state.absensi[key] = {};
+    return state.absensi[key];
+  }
+
+  function getHolidayInfo2027(dateStr, hariKerja) {
+    if (LIBUR_SKB_2027[dateStr]) return LIBUR_SKB_2027[dateStr];
+    const parts = dateStr.split('-').map(Number);
+    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    const day = dt.getDay(); // 0=Minggu, 6=Sabtu
+    if (day === 0) return { jenis: 'Akhir Pekan', ket: 'Hari Minggu' };
+    if (hariKerja === 5 && day === 6) return { jenis: 'Akhir Pekan', ket: 'Hari Sabtu (5 Hari Kerja)' };
+    return null;
+  }
+
+  function getMonthHolidays2027(tahun, bulanIdx) {
+    const prefix = `${tahun}-${String(bulanIdx + 1).padStart(2, '0')}-`;
+    return Object.keys(LIBUR_SKB_2027)
+      .filter(k => k.startsWith(prefix))
+      .sort()
+      .map(k => ({ tgl: k.slice(8) + ' ' + BULAN_NAMES[bulanIdx], ...LIBUR_SKB_2027[k] }));
+  }
+
+  function renderAbsen() {
+    const ctx = getAbsenContext();
+    document.getElementById('absSelKelas').value = ctx.kelas;
+    document.getElementById('absSelBulan').value = String(ctx.bulan);
+    document.getElementById('absSelTahun').value = String(ctx.tahun);
+    document.getElementById('absSelHariKerja').value = String(ctx.hariKerja);
+
+    const ym = `${ctx.tahun}-${String(ctx.bulan + 1).padStart(2, '0')}`;
+    const daysInMonth = new Date(ctx.tahun, ctx.bulan + 1, 0).getDate();
+    const roster = getRosterForKelas(ctx.kelas);
+    const abData = ensureAbsenData(ctx.kelas, ym);
+    const tbl = document.getElementById('absenTable');
+
+    let head = `<thead><tr>
+      <th class="sticky-no">No</th>
+      <th class="sticky-nama">Nama Siswa</th>
+      <th class="sticky-nisn">NISN</th>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${ym}-${String(d).padStart(2, '0')}`;
+      const hol = getHolidayInfo2027(ds, ctx.hariKerja);
+      const cls = hol ? (hol.jenis === 'Libur Nasional' ? 'abs-libur' : (hol.jenis === 'Cuti Bersama' ? 'abs-cuti' : 'abs-weekend')) : '';
+      const ttl = hol ? `${hol.jenis}: ${hol.ket}` : `Tanggal ${d}`;
+      head += `<th class="${cls}" style="text-align:center; padding:5px 3px; min-width:30px;" title="${escapeHtml(ttl)}">${d}</th>`;
+    }
+    head += `<th class="sticky-rekap" style="text-align:center;">H | S | I | A</th></tr></thead>`;
+
+    let body = '<tbody>';
+    if (!roster.length) {
+      body += `<tr><td colspan="${4 + daysInMonth}" style="text-align:center; padding:18px; color:var(--text-soft);">Belum ada siswa di Kelas ${ctx.kelas}. Tambahkan di menu Daftar Penilaian.</td></tr>`;
+    } else {
+      roster.forEach((st, si) => {
+        const rec = abData[st.id] || {};
+        let cH = 0, cS = 0, cI = 0, cA = 0;
+        body += `<tr>
+          <td class="sticky-no">${si + 1}</td>
+          <td class="sticky-nama"><strong>${escapeHtml(st.nama)}</strong></td>
+          <td class="sticky-nisn" style="font-size:12px; color:var(--text-muted);">${escapeHtml(st.nisn || '-')}</td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${ym}-${String(d).padStart(2, '0')}`;
+          const hol = getHolidayInfo2027(ds, ctx.hariKerja);
+          if (hol) {
+            const cls = hol.jenis === 'Libur Nasional' ? 'abs-libur' : (hol.jenis === 'Cuti Bersama' ? 'abs-cuti' : 'abs-weekend');
+            body += `<td class="abs-cell ${cls}" title="${escapeHtml(hol.jenis + ': ' + hol.ket)}">${hol.jenis === 'Akhir Pekan' ? '' : 'L'}</td>`;
+          } else {
+            const val = rec[String(d)] || '';
+            if (val === 'H') cH++; else if (val === 'S') cS++; else if (val === 'I') cI++; else if (val === 'A') cA++;
+            const vCls = val ? `abs-${val}` : '';
+            body += `<td class="abs-cell ${vCls}" data-abs-sid="${escapeHtml(st.id)}" data-abs-day="${d}">${val || '&middot;'}</td>`;
+          }
+        }
+        body += `<td class="sticky-rekap" style="text-align:center; font-size:12px; font-weight:700;">${cH} | ${cS} | ${cI} | ${cA}</td></tr>`;
+      });
+    }
+    body += '</tbody>';
+    tbl.innerHTML = head + body;
+
+    const holList = getMonthHolidays2027(ctx.tahun, ctx.bulan);
+    const notesEl = document.getElementById('absHolidayNotes');
+    if (holList.length) {
+      notesEl.innerHTML = `<strong>Hari Libur Nasional &amp; Cuti Bersama ${BULAN_NAMES[ctx.bulan]} ${ctx.tahun} (SKB 3 Menteri):</strong> ` +
+        holList.map(h => `<span class="badge ${h.jenis === 'Cuti Bersama' ? 'badge-amber' : 'badge-rose'}" style="margin:2px 4px 2px 0;">${escapeHtml(h.tgl)}: ${escapeHtml(h.ket)}</span>`).join('');
+    } else {
+      notesEl.innerHTML = `<strong>Hari Libur Nasional &amp; Cuti Bersama ${BULAN_NAMES[ctx.bulan]} ${ctx.tahun}:</strong> Tidak ada tanggal merah SKB 3 Menteri pada bulan ini (hanya libur akhir pekan).`;
+    }
+
+    const cycle = ['', 'H', 'S', 'I', 'A'];
+    tbl.querySelectorAll('[data-abs-sid]').forEach(cell => {
+      cell.addEventListener('click', () => {
+        const sid = cell.dataset.absSid;
+        const day = cell.dataset.absDay;
+        abData[sid] = abData[sid] || {};
+        const cur = abData[sid][day] || '';
+        const next = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
+        if (next) abData[sid][day] = next;
+        else delete abData[sid][day];
+        saveState();
+        renderAbsen();
+      });
+    });
+  }
+
+  ['absSelKelas', 'absSelBulan', 'absSelTahun', 'absSelHariKerja'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      absenContext = {
+        kelas: document.getElementById('absSelKelas').value,
+        bulan: parseInt(document.getElementById('absSelBulan').value, 10),
+        tahun: parseInt(document.getElementById('absSelTahun').value, 10),
+        hariKerja: parseInt(document.getElementById('absSelHariKerja').value, 10)
+      };
+      renderAbsen();
+    });
+  });
+
+  document.getElementById('btnHadirSemua').addEventListener('click', () => {
+    const ctx = getAbsenContext();
+    const ym = `${ctx.tahun}-${String(ctx.bulan + 1).padStart(2, '0')}`;
+    const daysInMonth = new Date(ctx.tahun, ctx.bulan + 1, 0).getDate();
+    const roster = getRosterForKelas(ctx.kelas);
+    const abData = ensureAbsenData(ctx.kelas, ym);
+    roster.forEach(st => {
+      abData[st.id] = abData[st.id] || {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${ym}-${String(d).padStart(2, '0')}`;
+        if (!getHolidayInfo2027(ds, ctx.hariKerja)) {
+          if (!abData[st.id][String(d)]) abData[st.id][String(d)] = 'H';
+        }
+      }
+    });
+    saveState();
+    renderAbsen();
+    showToast('Semua hari efektif kosong ditandai Hadir (H).');
+  });
+
+  document.getElementById('btnExportAbsenCsv').addEventListener('click', () => {
+    const ctx = getAbsenContext();
+    const ym = `${ctx.tahun}-${String(ctx.bulan + 1).padStart(2, '0')}`;
+    const daysInMonth = new Date(ctx.tahun, ctx.bulan + 1, 0).getDate();
+    const roster = getRosterForKelas(ctx.kelas);
+    const abData = ensureAbsenData(ctx.kelas, ym);
+    const header = ['No', 'Nama Siswa', 'NISN', ...Array.from({ length: daysInMonth }, (_, i) => i + 1), 'H', 'S', 'I', 'A'];
+    const rows = [header.join(',')];
+    roster.forEach((st, i) => {
+      const rec = abData[st.id] || {};
+      let cH = 0, cS = 0, cI = 0, cA = 0;
+      const dVals = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${ym}-${String(d).padStart(2, '0')}`;
+        const hol = getHolidayInfo2027(ds, ctx.hariKerja);
+        const v = hol ? 'L' : (rec[String(d)] || '');
+        if (v === 'H') cH++; else if (v === 'S') cS++; else if (v === 'I') cI++; else if (v === 'A') cA++;
+        dVals.push(v);
+      }
+      rows.push([i + 1, '"' + String(st.nama).replace(/"/g, '""') + '"', '"' + String(st.nisn || '').replace(/"/g, '""') + '"', ...dVals, cH, cS, cI, cA].join(','));
+    });
+    const blob = new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `absen-siswa-kls${ctx.kelas}-${ym}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Absensi CSV (siap buka di Excel) berhasil diunduh!');
+  });
+
+  document.getElementById('btnPrintAbsen').addEventListener('click', () => {
+    document.getElementById('selPrintSection').value = 'absen';
+    document.querySelector('[data-tab="cetak"]').click();
   });
 
   function renderAll() {
