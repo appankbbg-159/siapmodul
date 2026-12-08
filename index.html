@@ -841,6 +841,62 @@
     .login-form-pane { padding: 22px 20px; }
   }
 
+  /* Pembatasan Mode Demo */
+  .demo-banner {
+    display: none;
+    background: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    color: #92400e;
+    padding: 8px 22px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  body.demo-restricted .demo-banner { display: block; }
+  body.demo-restricted .demo-hide { display: none !important; }
+  body.demo-restricted .demo-disable {
+    opacity: 0.45 !important;
+    pointer-events: none !important;
+    cursor: not-allowed !important;
+  }
+  body.demo-restricted, body.demo-restricted * {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    user-select: none !important;
+  }
+  body.demo-restricted.demo-blurred .app-shell {
+    filter: blur(16px);
+    transition: filter 0.1s;
+  }
+  .demo-watermark {
+    display: none;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 180;
+    background-image: repeating-linear-gradient(
+      -30deg,
+      transparent,
+      transparent 160px,
+      rgba(180, 83, 9, 0.04) 160px,
+      rgba(180, 83, 9, 0.04) 161px
+    );
+  }
+  body.demo-restricted .demo-watermark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .demo-watermark-text {
+    font-size: 24px;
+    font-weight: 800;
+    color: rgba(180, 83, 9, 0.13);
+    transform: rotate(-22deg);
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 2.4;
+    transition: transform 1.2s ease;
+  }
+
   /* Print Media */
   @media print {
     body { background: #fff !important; }
@@ -856,6 +912,8 @@
       box-shadow: none;
     }
     .page-break { page-break-before: always; }
+    body.demo-restricted * { display: none !important; }
+    body.demo-restricted::before { content: "Mode Demo: Fitur Cetak & Simpan PDF dinonaktifkan. Hubungi Admin untuk akses penuh."; display: block; padding: 40px; font-size: 14pt; text-align: center; color: #000; }
   }
 </style>
 </head>
@@ -967,10 +1025,10 @@
 
     <div class="nav-group-label">Output Dokumen</div>
     <button type="button" class="tab-btn" data-tab="cetak"><span class="tab-num">12</span>Pratinjau &amp; Cetak</button>
-    <button type="button" class="tab-btn" data-tab="riwayat"><span class="tab-num">13</span>Riwayat Database</button>
+    <button type="button" class="tab-btn demo-hide" data-tab="riwayat"><span class="tab-num">13</span>Riwayat Database</button>
 
     <div class="nav-group-label">Akun &amp; Sistem</div>
-    <button type="button" class="tab-btn" data-tab="pengaturan"><span class="tab-num">14</span>Pengaturan &amp; Akun</button>
+    <button type="button" class="tab-btn demo-hide" data-tab="pengaturan"><span class="tab-num">14</span>Pengaturan &amp; Akun</button>
   </nav>
 
   <div class="sidebar-footer">
@@ -995,11 +1053,15 @@
           <span class="status-dot"></span>
           <span id="statusText">Mode Lokal (Offline)</span>
         </span>
-        <button type="button" class="btn btn-emerald btn-sm" id="btnCloudSave" title="Simpan perangkat ajar ke database Supabase">Simpan Cloud</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnQuickPrint">Cetak / PDF</button>
+        <button type="button" class="btn btn-emerald btn-sm demo-hide" id="btnCloudSave"  title="Simpan perangkat ajar ke database Supabase">Simpan Cloud</button>
+        <button type="button" class="btn btn-primary btn-sm demo-hide" id="btnQuickPrint" >Cetak / PDF</button>
       </div>
     </div>
   </header>
+  <div class="demo-watermark no-print" aria-hidden="true"><div class="demo-watermark-text" id="demoWatermarkText">MODE DEMO &bull; SIAPAJAR FASE A</div></div>
+  <div class="demo-banner no-print" id="demoBanner">
+    Mode Demo Aktif: Anda hanya dapat melihat isi dan mencoba simulasi edit terbatas. Fitur unduh (Word/PDF/Excel/JSON), cetak, simpan ke cloud, dan hapus data dinonaktifkan.
+  </div>
 
   <main class="container">
 
@@ -1016,7 +1078,7 @@
             <h2 class="card-title">Identitas Satuan Pendidikan &amp; Guru</h2>
             <p class="card-desc">Otomatis muncul di kop seluruh dokumen perangkat ajar.</p>
           </div>
-          <button type="button" class="btn btn-danger-soft btn-sm" id="btnResetAll">Reset Default</button>
+          <button type="button" class="btn btn-danger-soft btn-sm demo-hide" id="btnResetAll" >Reset Default</button>
         </div>
 
         <div class="grid-2">
@@ -1632,8 +1694,8 @@
             <option value="C">Level C (Mahir)</option>
           </select>
           <button type="button" class="btn btn-outline btn-sm" id="btnSyncLkpd">Sinkronkan dari Modul Ajar</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnPrintLkpd">Cetak LKPD</button>
-          <button type="button" class="btn btn-emerald btn-sm" id="btnWordLkpd">Unduh Word (.doc)</button>
+          <button type="button" class="btn btn-primary btn-sm demo-hide" id="btnPrintLkpd" >Cetak LKPD</button>
+          <button type="button" class="btn btn-emerald btn-sm demo-hide" id="btnWordLkpd" >Unduh Word (.doc)</button>
         </div>
       </div>
 
@@ -1707,8 +1769,8 @@
           <button type="button" class="btn btn-outline btn-sm" id="btnBatchSiswa">Tempel Daftar Nama/NISN</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnAddColTp">+ Tambah Kolom TP</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnSyncColTp">Sinkron Kolom dari ATP</button>
-          <button type="button" class="btn btn-emerald btn-sm" id="btnExportNilaiCsv">Unduh Excel/CSV</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnPrintNilai">Cetak / Word</button>
+          <button type="button" class="btn btn-emerald btn-sm demo-hide" id="btnExportNilaiCsv" >Unduh Excel/CSV</button>
+          <button type="button" class="btn btn-primary btn-sm demo-hide" id="btnPrintNilai" >Cetak / Word</button>
         </div>
       </div>
 
@@ -1776,8 +1838,8 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn btn-emerald btn-sm" id="btnHadirSemua">Hadir Semua (Hari Efektif)</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btnExportAbsenCsv">Unduh Excel/CSV</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnPrintAbsen">Cetak / Word</button>
+          <button type="button" class="btn btn-outline btn-sm demo-hide" id="btnExportAbsenCsv" >Unduh Excel/CSV</button>
+          <button type="button" class="btn btn-primary btn-sm demo-hide" id="btnPrintAbsen" >Cetak / Word</button>
         </div>
       </div>
 
@@ -1853,8 +1915,8 @@
             <option value="A4">Kertas A4</option>
             <option value="F4">Kertas F4 (Folio)</option>
           </select>
-          <button type="button" class="btn btn-primary" id="btnPrintDoc">Cetak / Simpan PDF</button>
-          <button type="button" class="btn btn-emerald" id="btnExportWord">Unduh Word (.doc)</button>
+          <button type="button" class="btn btn-primary demo-hide" id="btnPrintDoc" >Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-emerald demo-hide" id="btnExportWord" >Unduh Word (.doc)</button>
         </div>
       </div>
     </div>
@@ -1872,7 +1934,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn btn-outline btn-sm" id="btnRefreshHistory">Muat Ulang</button>
-          <button type="button" class="btn btn-emerald btn-sm" id="btnSaveHistoryNow">+ Simpan ke Riwayat</button>
+          <button type="button" class="btn btn-emerald btn-sm demo-hide" id="btnSaveHistoryNow" >+ Simpan ke Riwayat</button>
         </div>
       </div>
 
@@ -1959,12 +2021,12 @@
         </div>
         <div style="display:flex; flex-direction:column; gap:10px;">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-emerald btn-sm" id="btnCloudSaveSet">Simpan ke Cloud (Supabase)</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnCloudLoad">Muat dari Cloud (Supabase)</button>
+            <button type="button" class="btn btn-emerald btn-sm demo-hide" id="btnCloudSaveSet" >Simpan ke Cloud (Supabase)</button>
+            <button type="button" class="btn btn-outline btn-sm demo-hide" id="btnCloudLoad" >Muat dari Cloud (Supabase)</button>
           </div>
           <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">Ekspor Cadangan (.json)</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnImportJson">Impor Cadangan (.json)</button>
+            <button type="button" class="btn btn-outline btn-sm demo-hide" id="btnExportJson" >Ekspor Cadangan (.json)</button>
+            <button type="button" class="btn btn-outline btn-sm demo-hide" id="btnImportJson" >Impor Cadangan (.json)</button>
             <input type="file" id="fileImportInput" accept=".json,application/json" style="display:none">
           </div>
         </div>
@@ -1987,9 +2049,12 @@
           <div class="form-group" style="margin-bottom:0;"><label>Username</label><input type="text" id="admNewUser" placeholder="contoh: bu.ani"></div>
           <div class="form-group" style="margin-bottom:0;"><label>Nama Lengkap</label><input type="text" id="admNewNama" placeholder="Ani Suryani, S.Pd."></div>
           <div class="form-group" style="margin-bottom:0;"><label>Kata Sandi Awal</label><input type="text" id="admNewPass" placeholder="Min. 6 karakter"></div>
-          <div class="form-group" style="margin-bottom:0;"><label>Peran</label><select id="admNewRole"><option value="guru">Guru</option><option value="admin">Admin</option></select></div>
+          <div class="form-group" style="margin-bottom:0;"><label>Peran</label><select id="admNewRole"><option value="guru">Guru</option><option value="demo">Demo (Terbatas, Tanpa Unduh)</option><option value="admin">Admin</option></select></div>
         </div>
-        <button type="button" class="btn btn-emerald btn-sm" id="btnAdmCreateUser" style="margin-top:10px;">Simpan Akun Baru</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" class="btn btn-emerald btn-sm" id="btnAdmCreateUser">Simpan Akun Baru</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAdmQuickDemo">+ Isi Cepat Akun Demo (demo / demo123)</button>
+        </div>
       </div>
 
       <div class="table-wrap">
@@ -2376,6 +2441,7 @@
   }
 
   function saveState() {
+    if (typeof isDemoUser === 'function' && isDemoUser()) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
@@ -3682,7 +3748,8 @@
       html += `<table class="doc-table" style="font-size:8.5pt;"><thead><tr><th>No</th><th>Nama Siswa</th><th>NISN</th>`;
       for (let d = 1; d <= daysInMonth; d++) html += `<th style="text-align:center; padding:2px;">${d}</th>`;
       html += `<th>H</th><th>S</th><th>I</th><th>A</th></tr></thead><tbody>`;
-      roster.forEach((st, si) => {
+      const visibleRoster = isDemoUser() ? roster.slice(0, 2) : roster;
+      visibleRoster.forEach((st, si) => {
         const rec = abData[st.id] || {};
         let cH = 0, cS = 0, cI = 0, cA = 0;
         html += `<tr><td>${si + 1}</td><td>${escapeHtml(st.nama)}</td><td>${escapeHtml(st.nisn || '-')}</td>`;
@@ -3725,11 +3792,13 @@
 
   // Print, Export & Import
   function doPrint() {
+    if (blockDemoAction('Cetak / PDF')) return;
     document.querySelector('[data-tab="cetak"]').click();
     setTimeout(() => window.print(), 120);
   }
   document.getElementById('btnQuickPrint').addEventListener('click', doPrint);
   document.getElementById('btnExportWord').addEventListener('click', () => {
+    if (blockDemoAction('Unduh Word')) return;
     renderLkpdTab();
     renderPenilaian();
     renderAbsen();
@@ -3792,6 +3861,7 @@
   });
 
   document.getElementById('btnPrintDoc').addEventListener('click', () => {
+    if (blockDemoAction('Cetak / PDF')) return;
     populateGenTpSelect();
     renderPrintPreview();
     autoSaveHistorySnapshot('Cetak PDF');
@@ -3799,6 +3869,7 @@
   });
 
   document.getElementById('btnExportJson').addEventListener('click', () => {
+    if (blockDemoAction('Ekspor JSON')) return;
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -4568,7 +4639,8 @@
     if (!pn.students.length) {
       body += `<tr><td colspan="${9 + cols.length}" style="text-align:center; color:var(--text-soft); padding:18px;">Belum ada data siswa. Klik <strong>+ Tambah Siswa</strong> atau <strong>Tempel Daftar Nama/NISN</strong>.</td></tr>`;
     } else {
-      pn.students.forEach((st, si) => {
+      const visibleStudents = isDemoUser() ? pn.students.slice(0, 2) : pn.students;
+      visibleStudents.forEach((st, si) => {
         const calc = calcStudentScores(st, pn);
         body += `<tr>
           <td class="sticky-no">${si + 1}</td>
@@ -4778,6 +4850,7 @@
   });
 
   document.getElementById('btnExportNilaiCsv').addEventListener('click', () => {
+    if (blockDemoAction('Unduh Excel/CSV')) return;
     const pn = ensurePenilaian();
     const cols = pn.tpCols || [];
     const header = ['No', 'Nama Siswa', 'NISN', ...cols, 'Rata-rata TP', 'STS', 'SAS', 'Nilai Akhir', 'Predikat'];
@@ -5011,6 +5084,7 @@
   });
 
   document.getElementById('btnExportAbsenCsv').addEventListener('click', () => {
+    if (blockDemoAction('Unduh Absen CSV')) return;
     const ctx = getAbsenContext();
     const ym = `${ctx.tahun}-${String(ctx.bulan + 1).padStart(2, '0')}`;
     const daysInMonth = new Date(ctx.tahun, ctx.bulan + 1, 0).getDate();
@@ -5094,19 +5168,106 @@
     return str;
   }
 
+  function isDemoUser() {
+    return !!(sbSession && sbSession.role === 'demo');
+  }
+
+  // Perlindungan Anti-Copy & Anti-Screenshot (Mode Demo)
+  ['copy', 'cut', 'paste', 'contextmenu', 'selectstart', 'dragstart'].forEach(evtName => {
+    document.addEventListener(evtName, (e) => {
+      if (isDemoUser()) {
+        e.preventDefault();
+        if (evtName === 'copy' || evtName === 'cut' || evtName === 'contextmenu') {
+          showToast('Mode Demo: Menyalin atau klik kanan dinonaktifkan.');
+        }
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!isDemoUser()) return;
+    const k = (e.key || '').toLowerCase();
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (
+      k === 'printscreen' ||
+      k === 'f12' ||
+      (ctrl && ['c', 'x', 'a', 's', 'p', 'u'].includes(k)) ||
+      (ctrl && e.shiftKey && ['i', 'j', 'c', 's'].includes(k))
+    ) {
+      e.preventDefault();
+      document.body.classList.add('demo-blurred');
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(''); } catch (err) {}
+      showToast('Mode Demo: Copy-paste, cetak, dan tangkapan layar dibatasi.');
+      setTimeout(() => document.body.classList.remove('demo-blurred'), 1800);
+    }
+  });
+
+  document.addEventListener('keyup', (e) => {
+    if (!isDemoUser()) return;
+    if ((e.key || '').toLowerCase() === 'printscreen') {
+      document.body.classList.add('demo-blurred');
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(''); } catch (err) {}
+      showToast('Mode Demo: Tangkapan layar dibatasi.');
+      setTimeout(() => document.body.classList.remove('demo-blurred'), 1800);
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (isDemoUser()) document.body.classList.add('demo-blurred');
+  });
+  window.addEventListener('focus', () => {
+    document.body.classList.remove('demo-blurred');
+  });
+
+  function blockDemoAction(actionName) {
+    if (isDemoUser()) {
+      showToast(`Mode Demo: Fitur ${actionName || 'ini'} dinonaktifkan tanpa izin Admin.`);
+      return true;
+    }
+    return false;
+  }
+
   function updateCloudStatusUI() {
     const txt = document.getElementById('statusText');
     const pill = document.getElementById('offlineStatus');
+    document.body.classList.toggle('demo-restricted', isDemoUser());
     if (sbSession && sbSession.username) {
-      const roleLabel = sbSession.role === 'admin' ? 'Admin' : 'Guru';
+      const roleLabel = sbSession.role === 'admin' ? 'Admin' : (sbSession.role === 'demo' ? 'Demo' : 'Guru');
       txt.textContent = `${roleLabel}: ${sbSession.nama_lengkap || sbSession.username}`;
-      pill.style.background = '#ecfdf5';
-      pill.style.color = '#047857';
+      pill.style.background = sbSession.role === 'demo' ? '#fffbeb' : '#ecfdf5';
+      pill.style.color = sbSession.role === 'demo' ? '#b45309' : '#047857';
     } else {
       txt.textContent = 'Mode Lokal (Offline)';
+      pill.style.background = '#ecfdf5';
+      pill.style.color = '#047857';
+    }
+    if (isDemoUser()) {
+      startDemoWatermark();
     }
     if (document.getElementById('panel-pengaturan').classList.contains('active')) {
       renderPengaturanTab();
+    }
+  }
+
+  let demoWmTimer = null;
+  function updateDemoWatermark() {
+    const el = document.getElementById('demoWatermarkText');
+    if (!el || !isDemoUser()) return;
+    const uname = (sbSession && sbSession.username) ? sbSession.username : 'demo';
+    const now = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' });
+    const line = `MODE DEMO (${uname}) • ${now}`;
+    el.innerHTML = `${escapeHtml(line)}<br>${escapeHtml(line)}<br>${escapeHtml(line)}`;
+    const shiftX = (Math.floor(Date.now() / 4000) % 3 - 1) * 40;
+    const shiftY = (Math.floor(Date.now() / 5000) % 3 - 1) * 30;
+    el.style.transform = `translate(${shiftX}px, ${shiftY}px) rotate(-22deg)`;
+  }
+
+  function startDemoWatermark() {
+    updateDemoWatermark();
+    if (!demoWmTimer) {
+      demoWmTimer = setInterval(() => {
+        if (isDemoUser()) updateDemoWatermark();
+      }, 2000);
     }
   }
 
@@ -5187,9 +5348,16 @@
         role: user.role
       });
       document.getElementById('loginPortal').classList.add('hidden');
-      updateCloudStatusUI();
-      showToast('Selamat datang, ' + (user.nama_lengkap || user.username) + '!');
-      await loadFromSupabase(true);
+      if (user.role === 'demo') {
+        state = createDefaultState();
+        renderAll();
+        updateCloudStatusUI();
+        showToast('Masuk sebagai User Demo (hanya data sampel, tanpa riwayat guru & tanpa unduh).');
+      } else {
+        updateCloudStatusUI();
+        showToast('Selamat datang, ' + (user.nama_lengkap || user.username) + '!');
+        await loadFromSupabase(true);
+      }
     } catch (err) {
       showAuthMsg(err.message, true);
     } finally {
@@ -5205,10 +5373,10 @@
     const adminCard = document.getElementById('setAdminCard');
 
     if (sbSession && sbSession.username) {
-      const roleLabel = sbSession.role === 'admin' ? 'Administrator' : 'Guru';
+      const roleLabel = sbSession.role === 'admin' ? 'Administrator' : (sbSession.role === 'demo' ? 'User Demo (Terbatas)' : 'Guru');
       badge.textContent = roleLabel;
       info.innerHTML = `Masuk sebagai <strong>${escapeHtml(sbSession.nama_lengkap || sbSession.username)}</strong> (username: <code>${escapeHtml(sbSession.username)}</code> • peran: <strong>${roleLabel}</strong>).`;
-      passBox.style.display = 'block';
+      passBox.style.display = sbSession.role === 'demo' ? 'none' : 'block';
       if (sbSession.role === 'admin') {
         adminCard.style.display = 'block';
         loadAdminUsersTable();
@@ -5267,7 +5435,7 @@
         <tr>
           <td><strong>${escapeHtml(u.username)}</strong></td>
           <td>${escapeHtml(u.nama_lengkap || '-')}</td>
-          <td><span class="badge ${u.role === 'admin' ? 'badge-amber' : 'badge-blue'}">${escapeHtml(u.role)}</span></td>
+          <td><span class="badge ${u.role === 'admin' ? 'badge-amber' : (u.role === 'demo' ? 'badge-violet' : 'badge-blue')}">${escapeHtml(u.role)}</span></td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn btn-outline btn-sm" data-adm-reset="${escapeHtml(u.username)}">Reset Sandi</button>
             ${u.username !== 'admin' ? `<button type="button" class="btn btn-danger-soft btn-sm" data-adm-del="${escapeHtml(u.id)}">Hapus</button>` : ''}
@@ -5331,6 +5499,14 @@
 
   document.getElementById('btnRefreshAdminUsers').addEventListener('click', loadAdminUsersTable);
   document.getElementById('btnCloudSaveSet').addEventListener('click', () => document.getElementById('btnCloudSave').click());
+
+  document.getElementById('btnAdmQuickDemo').addEventListener('click', () => {
+    document.getElementById('admNewUser').value = 'demo';
+    document.getElementById('admNewNama').value = 'Akun Demo Pengunjung';
+    document.getElementById('admNewPass').value = 'demo123';
+    document.getElementById('admNewRole').value = 'demo';
+    showToast('Form akun Demo diisi. Klik Simpan Akun Baru untuk menyimpan ke Supabase.');
+  });
 
   document.getElementById('btnAdmCreateUser').addEventListener('click', async () => {
     const uname = document.getElementById('admNewUser').value.trim().toLowerCase();
@@ -5396,6 +5572,12 @@
 
   async function fetchHistory() {
     const notice = document.getElementById('historyAuthNotice');
+    if (isDemoUser()) {
+      notice.style.display = 'block';
+      notice.innerHTML = 'Mode Demo: Akses riwayat database guru lain dinonaktifkan.';
+      document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--amber); padding:18px;">Riwayat tidak tersedia pada akun Demo.</td></tr>';
+      return;
+    }
     const tbody = document.getElementById('historyTableBody');
     if (!sbSession || !sbSession.username) {
       notice.style.display = 'block';
@@ -5507,6 +5689,7 @@
   document.getElementById('selHistoryMapel').addEventListener('change', renderHistoryTable);
 
   async function saveToSupabase() {
+    if (blockDemoAction('Simpan ke Cloud')) return;
     if (!sbSession || !sbSession.username) {
       showToast('Silakan masuk lewat Portal Login terlebih dahulu untuk simpan ke Cloud.');
       document.getElementById('loginPortal').classList.remove('hidden');
@@ -5530,6 +5713,7 @@
   }
 
   async function loadFromSupabase(silentIfEmpty) {
+    if (isDemoUser()) return;
     if (!sbSession || !sbSession.username) {
       if (!silentIfEmpty) {
         showToast('Silakan masuk lewat Portal Login terlebih dahulu.');
