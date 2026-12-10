@@ -1353,6 +1353,37 @@ body.demo-restricted .demo-watermark {
         <div class="stat-val" id="statRendah">0%</div>
       </div>
     </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Master Daftar Siswa &amp; Biodata — Kelas <span id="masterKelasLbl">1</span></h2>
+          <p class="card-desc">Tahap awal administrasi: masukkan atau impor seluruh siswa di sini agar otomatis terisi di Daftar Penilaian, Absen Siswa, dan Rapor.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnMasterAddSiswa">+ Tambah Siswa</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnMasterBatchSiswa">Tempel Nama/NISN</button>
+          <button type="button" class="btn btn-outline btn-sm demo-hide" id="btnMasterTplCsv">Unduh Template CSV</button>
+          <button type="button" class="btn btn-emerald btn-sm demo-hide" id="btnMasterImportBiodata">Impor Massal (CSV / Excel)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">No</th>
+              <th>Nama Lengkap</th>
+              <th style="width:140px;">NISN / NIS</th>
+              <th style="width:95px;">L / P</th>
+              <th>Tempat, Tgl Lahir</th>
+              <th>Orang Tua (Ayah / Ibu)</th>
+              <th style="width:120px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="masterSiswaBody"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <!-- TAB 1: CP -->
@@ -2083,7 +2114,7 @@ body.demo-restricted .demo-watermark {
       <!-- A. Biodata Siswa & Rombel -->
       <div id="r-biodata" class="subpanel active">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);">
-          <span style="font-size:12.5px; color:var(--text-muted);">Isi biodata di bawah per siswa, atau gunakan impor massal dari file Excel / Dapodik:</span>
+          <span style="font-size:12.5px; color:var(--text-muted);">Biodata siswa ditarik dari menu <strong>0 Identitas &amp; Siswa</strong>. Anda dapat mengedit per siswa di bawah atau impor cepat di kanan:</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm demo-hide" id="btnRaporTplCsv">Unduh Template CSV</button>
             <button type="button" class="btn btn-emerald btn-sm demo-hide" id="btnRaporImportBiodata">Impor Massal (CSV / Excel)</button>
@@ -2604,7 +2635,7 @@ const fieldBindings = [
     if (nilaiContext) nilaiContext.kelas = v;
     if (absenContext) absenContext.kelas = v;
     if (raporContext) raporContext.kelas = v;
-    updateContextPill(); renderProta(); renderPromes(); renderAtpTable(); renderStats();
+    updateContextPill(); renderMasterSiswaTable(); renderProta(); renderPromes(); renderAtpTable(); renderStats();
   }],
   ['selMapel', () => state.identitas.mapel, v => {
     syncTpsToMapelStore();
@@ -4616,6 +4647,7 @@ document.getElementById('btnBatchSiswa').addEventListener('click', () => {
         }
       });
       saveState();
+      renderMasterSiswaTable();
       renderPenilaian();
       showToast(`${added} siswa berhasil ditambahkan.`);
     }
@@ -5153,44 +5185,6 @@ function startDemoCountdown(expiresAtIso) {
   demoTimerInterval = setInterval(tick, 1000);
 }
 
-async function checkOrStartDemoSession(user) {
-  const devId = getDeviceFingerprint();
-  const ip = await fetchPublicIp();
-  const durasiMenit = Math.max(1, parseInt(user.durasi_demo_menit || 15, 10));
-
-  let rows = [];
-  try {
-    const filter = ip !== 'unknown'
-      ? `or=(device_key.eq.${encodeURIComponent(devId)},ip_address.eq.${encodeURIComponent(ip)})`
-      : `device_key.eq.${encodeURIComponent(devId)}`;
-    rows = await sbFetch(`/rest/v1/demo_sesi?${filter}&select=id,device_key,ip_address,expires_at&order=expires_at.desc&limit=1`, { method: 'GET' });
-  } catch (e) {
-    // Fallback jika tabel demo_sesi belum dibuat
-    const expFallback = new Date(Date.now() + durasiMenit * 60000).toISOString();
-    return expFallback;
-  }
-
-  if (Array.isArray(rows) && rows.length > 0) {
-    const existing = rows[0];
-    if (new Date(existing.expires_at).getTime() <= Date.now()) {
-      throw new Error('Masa coba akun Demo di perangkat atau IP ini sudah habis. Hubungi Admin untuk mereset akses.');
-    }
-    return existing.expires_at;
-  }
-
-  const expIso = new Date(Date.now() + durasiMenit * 60000).toISOString();
-  await sbFetch('/rest/v1/demo_sesi', {
-    method: 'POST',
-    headers: { 'Prefer': 'return=minimal' },
-    body: JSON.stringify({
-      device_key: devId,
-      ip_address: ip,
-      username: user.username,
-      expires_at: expIso
-    })
-  });
-  return expIso;
-}
 
 document.getElementById('btnAuthSubmit').addEventListener('click', async () => {
   const username = document.getElementById('authEmail').value.trim().toLowerCase();
@@ -6324,8 +6318,10 @@ function importBiodataRows(rawText) {
   if (first.includes('\t')) delim = '\t';
   else if ((first.match(/;/g) || []).length > (first.match(/,/g) || []).length) delim = ';';
 
-  const ctx = getRaporContext();
-  const roster = getRosterForKelas(ctx.kelas);
+  const kls = document.getElementById('panel-rapor').classList.contains('active')
+    ? getRaporContext().kelas
+    : (state.identitas.kelas || '1');
+  const roster = getRosterForKelas(kls);
   let updated = 0, added = 0;
 
   lines.forEach((line, idx) => {
@@ -6366,8 +6362,10 @@ function importBiodataRows(rawText) {
 
   if (updated || added) {
     saveState();
+    renderMasterSiswaTable();
     renderRaporTab();
     if (document.getElementById('panel-penilaian').classList.contains('active')) renderPenilaian();
+    if (document.getElementById('panel-absen').classList.contains('active')) renderAbsen();
   }
   return { updated, added };
 }
@@ -6442,6 +6440,130 @@ document.getElementById('btnRaporImportBiodata').addEventListener('click', () =>
 });
 
 
+
+function renderMasterSiswaTable() {
+  const kls = state.identitas.kelas || '1';
+  const lbl = document.getElementById('masterKelasLbl');
+  if (lbl) lbl.textContent = kls;
+  const tbody = document.getElementById('masterSiswaBody');
+  if (!tbody) return;
+  const roster = getRosterForKelas(kls);
+  const visible = isDemoUser() ? roster.slice(0, 2) : roster;
+  if (!visible.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-soft); padding:16px;">Belum ada siswa di kelas ini. Klik <strong>+ Tambah Siswa</strong> atau <strong>Impor Massal</strong> di atas.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = '';
+  visible.forEach((st, idx) => {
+    const tr = document.createElement('tr');
+    const ortu = [st.namaAyah, st.namaIbu].filter(Boolean).join(' / ') || '-';
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td><strong>${escapeHtml(st.nama)}</strong></td>
+      <td>${escapeHtml(st.nisn || '-')} / ${escapeHtml(st.nis || '-')}</td>
+      <td>${escapeHtml(st.jk || 'Laki-laki')}</td>
+      <td>${escapeHtml(st.ttl || '-')}</td>
+      <td>${escapeHtml(ortu)}</td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn btn-outline btn-sm" data-m-edit="${idx}">Edit</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" data-m-del="${idx}">Hapus</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('[data-m-edit]').forEach(btn => {
+    btn.addEventListener('click', () => openMasterStudentModal(parseInt(btn.dataset.mEdit, 10)));
+  });
+  tbody.querySelectorAll('[data-m-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.mDel, 10);
+      const st = roster[idx];
+      if (!st) return;
+      openModal({
+        title: 'Hapus Data Siswa',
+        message: `Hapus "${st.nama}" dari daftar siswa Kelas ${kls}?`,
+        confirmText: 'Hapus',
+        onConfirm: () => {
+          roster.splice(idx, 1);
+          saveState();
+          renderMasterSiswaTable();
+          showToast('Siswa dihapus dari daftar.');
+        }
+      });
+    });
+  });
+}
+
+function openMasterStudentModal(editIdx) {
+  const kls = state.identitas.kelas || '1';
+  const roster = getRosterForKelas(kls);
+  const isEdit = typeof editIdx === 'number' && roster[editIdx];
+  const st = isEdit ? roster[editIdx] : {
+    id: 's' + Date.now(), nama: '', nisn: '', nis: '', jk: 'Laki-laki',
+    ttl: '', agama: 'Islam', pendSeb: '', namaAyah: '', namaIbu: '', pekerjaanOrtu: '', alamat: ''
+  };
+  openModal({
+    title: isEdit ? 'Edit Biodata Siswa' : 'Tambah Siswa & Biodata Baru',
+    message: `Data ini langsung terhubung ke Daftar Penilaian, Absensi, dan Rapor Kelas ${kls}.`,
+    formHtml: `
+      <div class="grid-3">
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" id="msNama" value="${escapeHtml(st.nama)}"></div>
+        <div class="form-group"><label>NISN</label><input type="text" id="msNisn" value="${escapeHtml(st.nisn || '')}"></div>
+        <div class="form-group"><label>NIS</label><input type="text" id="msNis" value="${escapeHtml(st.nis || '')}"></div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>Jenis Kelamin</label><select id="msJk"><option value="Laki-laki" ${st.jk!=='Perempuan'?'selected':''}>Laki-laki</option><option value="Perempuan" ${st.jk==='Perempuan'?'selected':''}>Perempuan</option></select></div>
+        <div class="form-group"><label>Tempat, Tgl Lahir</label><input type="text" id="msTtl" value="${escapeHtml(st.ttl || '')}"></div>
+        <div class="form-group"><label>Agama</label><input type="text" id="msAgama" value="${escapeHtml(st.agama || 'Islam')}"></div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>Pendidikan Sebelumnya</label><input type="text" id="msPend" value="${escapeHtml(st.pendSeb || '')}"></div>
+        <div class="form-group"><label>Nama Ayah</label><input type="text" id="msAyah" value="${escapeHtml(st.namaAyah || '')}"></div>
+        <div class="form-group"><label>Nama Ibu</label><input type="text" id="msIbu" value="${escapeHtml(st.namaIbu || '')}"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Pekerjaan Orang Tua</label><input type="text" id="msKerja" value="${escapeHtml(st.pekerjaanOrtu || '')}"></div>
+        <div class="form-group"><label>Alamat Siswa</label><input type="text" id="msAlamat" value="${escapeHtml(st.alamat || '')}"></div>
+      </div>
+    `,
+    confirmText: 'Simpan Siswa',
+    onConfirm: () => {
+      const nama = document.getElementById('msNama').value.trim();
+      if (!nama) { showToast('Nama siswa wajib diisi.'); return; }
+      Object.assign(st, {
+        nama,
+        nisn: document.getElementById('msNisn').value.trim(),
+        nis: document.getElementById('msNis').value.trim(),
+        jk: document.getElementById('msJk').value,
+        ttl: document.getElementById('msTtl').value.trim(),
+        agama: document.getElementById('msAgama').value.trim() || 'Islam',
+        pendSeb: document.getElementById('msPend').value.trim(),
+        namaAyah: document.getElementById('msAyah').value.trim(),
+        namaIbu: document.getElementById('msIbu').value.trim(),
+        pekerjaanOrtu: document.getElementById('msKerja').value.trim(),
+        alamat: document.getElementById('msAlamat').value.trim()
+      });
+      if (!isEdit) roster.push(st);
+      saveState();
+      renderMasterSiswaTable();
+      showToast('Data siswa berhasil disimpan.');
+    }
+  });
+}
+
+document.getElementById('btnMasterAddSiswa').addEventListener('click', () => openMasterStudentModal(null));
+document.getElementById('btnMasterBatchSiswa').addEventListener('click', () => {
+  document.getElementById('btnBatchSiswa').click();
+});
+document.getElementById('btnMasterTplCsv').addEventListener('click', () => {
+  if (raporContext) raporContext.kelas = state.identitas.kelas || '1';
+  document.getElementById('btnRaporTplCsv').click();
+});
+document.getElementById('btnMasterImportBiodata').addEventListener('click', () => {
+  document.getElementById('btnRaporImportBiodata').click();
+});
+
 // ============================================================
 // INISIALISASI
 // ============================================================
@@ -6451,6 +6573,7 @@ function renderAll() {
   renderDimensiChips();
   renderReadinessChart();
   renderStats();
+  renderMasterSiswaTable();
   renderCpList();
   renderTpTable();
   renderAtpTable();
