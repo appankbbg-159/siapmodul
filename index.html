@@ -5001,7 +5001,8 @@ function updateCloudStatusUI() {
   const txt = document.getElementById('statusText');
   const pill = document.getElementById('offlineStatus');
   document.body.classList.toggle('demo-restricted', isDemoUser());
-  if (sbSession && sbSession.username) {
+  if (sbSession && sbSession.username && !sbSession.token) { saveSbSession(null); }
+if (sbSession && sbSession.username) {
     const roleLabel = sbSession.role === 'admin' ? 'Admin' : (sbSession.role === 'demo' ? 'Demo' : 'Guru');
     txt.textContent = `${roleLabel}: ${sbSession.nama_lengkap || sbSession.username}`;
     pill.style.background = sbSession.role === 'demo' ? '#fffbeb' : '#ecfdf5';
@@ -5072,6 +5073,13 @@ async function sbFetch(path, options) {
     throw new Error(data.message || data.hint || data.error_description || 'Gagal terhubung ke Supabase');
   }
   return data;
+}
+
+async function sbRpc(fnName, params) {
+  return sbFetch('/rest/v1/rpc/' + fnName, {
+    method: 'POST',
+    body: JSON.stringify(params || {})
+  });
 }
 
 document.getElementById('btnContinueOffline').addEventListener('click', () => {
@@ -5195,28 +5203,21 @@ document.getElementById('btnAuthSubmit').addEventListener('click', async () => {
   btn.disabled = true;
   try {
     const hash = await sha256Hex(password);
-    const rows = await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(username) + '&select=id,username,nama_lengkap,role,password_hash,aktif,durasi_demo_menit', {
-      method: 'GET'
+    const devId = getDeviceFingerprint();
+    const ip = await fetchPublicIp();
+    const user = await sbRpc('siapajar_login', {
+      p_username: username,
+      p_password_hash: hash,
+      p_device_key: devId,
+      p_ip: ip
     });
-    if (!Array.isArray(rows) || rows.length === 0) {
-      throw new Error('Username tidak ditemukan.');
-    }
-    const user = rows[0];
-    if (user.aktif === false) {
-      throw new Error('Akun ini sedang dinonaktifkan oleh Admin.');
-    }
-    if (user.password_hash !== hash && user.password_hash !== password) {
-      throw new Error('Kata sandi salah.');
-    }
-    let demoExpIso = null;
-    if (user.role === 'demo') {
-      demoExpIso = await checkOrStartDemoSession(user);
-    }
+    const demoExpIso = user.demo_expires_at || null;
     saveSbSession({
       id: user.id,
       username: user.username,
       nama_lengkap: user.nama_lengkap,
       role: user.role,
+      token: user.token,
       demo_expires_at: demoExpIso
     });
     document.getElementById('loginPortal').classList.add('hidden');
@@ -5277,16 +5278,11 @@ document.getElementById('btnChangeMyPass').addEventListener('click', async () =>
   if (pNew !== pNew2) { showToast('Konfirmasi kata sandi baru tidak cocok.'); return; }
   try {
     const oldHash = await sha256Hex(pOld);
-    const rows = await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(sbSession.username) + '&select=password_hash', { method: 'GET' });
-    if (!rows.length || (rows[0].password_hash !== oldHash && rows[0].password_hash !== pOld)) {
-      showToast('Kata sandi lama tidak sesuai.');
-      return;
-    }
     const newHash = await sha256Hex(pNew);
-    await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(sbSession.username), {
-      method: 'PATCH',
-      headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ password_hash: newHash })
+    await sbRpc('siapajar_change_password', {
+      p_token: sbSession.token || '',
+      p_old_hash: oldHash,
+      p_new_hash: newHash
     });
     document.getElementById('setOldPass').value = '';
     document.getElementById('setNewPass').value = '';
@@ -5302,7 +5298,7 @@ async function loadAdminUsersTable() {
   if (!tbody) return;
   tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Memuat daftar akun...</td></tr>';
   try {
-    const users = await sbFetch('/rest/v1/pengguna_siapajar?select=id,username,nama_lengkap,role,aktif,durasi_demo_menit&order=created_at.asc', { method: 'GET' });
+    const users = await sbRpc('siapajar_admin_list_users', { p_token: (sbSession && sbSession.token) || '' });
     if (!Array.isArray(users) || users.length === 0) {
       tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Belum ada akun.</td></tr>';
       return;
@@ -5333,10 +5329,10 @@ async function loadAdminUsersTable() {
             if (np.length < 6) { showToast('Sandi minimal 6 karakter.'); return; }
             try {
               const hash = await sha256Hex(np);
-              await sbFetch('/rest/v1/pengguna_siapajar?username=eq.' + encodeURIComponent(targetUser), {
-                method: 'PATCH',
-                headers: { 'Prefer': 'return=minimal' },
-                body: JSON.stringify({ password_hash: hash })
+              await sbRpc('siapajar_admin_reset_password', {
+                p_token: (sbSession && sbSession.token) || '',
+                p_target_username: targetUser,
+                p_new_hash: hash
               });
               showToast('Kata sandi ' + targetUser + ' berhasil diperbarui!');
             } catch (err) {
@@ -5356,9 +5352,9 @@ async function loadAdminUsersTable() {
           confirmText: 'Hapus Akun',
           onConfirm: async () => {
             try {
-              await sbFetch('/rest/v1/pengguna_siapajar?id=eq.' + encodeURIComponent(uid), {
-                method: 'DELETE',
-                headers: { 'Prefer': 'return=minimal' }
+              await sbRpc('siapajar_admin_delete_user', {
+                p_token: (sbSession && sbSession.token) || '',
+                p_target_id: String(uid)
               });
               showToast('Akun berhasil dihapus.');
               loadAdminUsersTable();
@@ -5383,7 +5379,7 @@ async function loadAdminDemoSettings(usersList) {
   const tbody = document.getElementById('adminDemoSessionsBody');
   if (!tbody) return;
   try {
-    const rows = await sbFetch('/rest/v1/demo_sesi?select=id,device_key,ip_address,username,expires_at&order=expires_at.desc&limit=30', { method: 'GET' });
+    const rows = await sbRpc('siapajar_admin_list_demo_sessions', { p_token: (sbSession && sbSession.token) || '' });
     if (!Array.isArray(rows) || !rows.length) {
       tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft);">Belum ada perangkat yang mengakses akun Demo.</td></tr>';
       return;
@@ -5402,9 +5398,9 @@ async function loadAdminDemoSettings(usersList) {
     tbody.querySelectorAll('[data-del-demo-ses]').forEach(btn => {
       btn.addEventListener('click', async () => {
         try {
-          await sbFetch('/rest/v1/demo_sesi?id=eq.' + encodeURIComponent(btn.dataset.delDemoSes), {
-            method: 'DELETE',
-            headers: { 'Prefer': 'return=minimal' }
+          await sbRpc('siapajar_admin_delete_demo_session', {
+            p_token: (sbSession && sbSession.token) || '',
+            p_id: String(btn.dataset.delDemoSes)
           });
           showToast('Akses demo perangkat tersebut berhasil direset.');
           loadAdminDemoSettings(usersList);
@@ -5421,10 +5417,9 @@ async function loadAdminDemoSettings(usersList) {
 document.getElementById('btnSaveDemoMinutes').addEventListener('click', async () => {
   const mins = Math.max(1, parseInt(document.getElementById('admDemoMinutes').value || 15, 10));
   try {
-    await sbFetch('/rest/v1/pengguna_siapajar?role=eq.demo', {
-      method: 'PATCH',
-      headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ durasi_demo_menit: mins })
+    await sbRpc('siapajar_admin_set_demo_minutes', {
+      p_token: (sbSession && sbSession.token) || '',
+      p_minutes: mins
     });
     showToast(`Durasi akses akun Demo diperbarui menjadi ${mins} menit!`);
   } catch (err) {
@@ -5454,10 +5449,12 @@ document.getElementById('btnAdmCreateUser').addEventListener('click', async () =
   }
   try {
     const hash = await sha256Hex(pass);
-    await sbFetch('/rest/v1/pengguna_siapajar', {
-      method: 'POST',
-      headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ username: uname, nama_lengkap: nama || uname, role, password_hash: hash, aktif: true })
+    await sbRpc('siapajar_admin_create_user', {
+      p_token: (sbSession && sbSession.token) || '',
+      p_username: uname,
+      p_nama: nama || uname,
+      p_role: role,
+      p_password_hash: hash
     });
     document.getElementById('admNewUser').value = '';
     document.getElementById('admNewNama').value = '';
@@ -5485,18 +5482,14 @@ async function autoSaveHistorySnapshot(triggerLabel) {
   if (triggerLabel !== 'Manual' && snapHash === lastHistoryHash) return;
   try {
     const judul = state.modul.judul || (MAPEL_NAMES[state.identitas.mapel] + ' Kelas ' + state.identitas.kelas);
-    await sbFetch('/rest/v1/riwayat_perangkat_ajar', {
-      method: 'POST',
-      headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify({
-        owner_username: sbSession.username,
-        judul: judul,
-        mapel: state.identitas.mapel,
-        kelas: state.identitas.kelas,
-        semester: state.identitas.semester,
-        tahun_ajaran: state.identitas.tahun || '',
-        data_json: state
-      })
+    await sbRpc('siapajar_add_history', {
+      p_token: sbSession.token || '',
+      p_judul: judul,
+      p_mapel: state.identitas.mapel,
+      p_kelas: state.identitas.kelas,
+      p_semester: state.identitas.semester,
+      p_tahun_ajaran: state.identitas.tahun || '',
+      p_data_json: state
     });
     lastHistoryHash = snapHash;
     if (document.getElementById('panel-riwayat').classList.contains('active')) {
@@ -5522,8 +5515,8 @@ async function fetchHistory() {
   notice.style.display = 'none';
   tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-soft); padding:18px;">Memuat riwayat dari database Supabase...</td></tr>';
   try {
-    const rows = await sbFetch('/rest/v1/riwayat_perangkat_ajar?owner_username=eq.' + encodeURIComponent(sbSession.username) + '&select=id,judul,mapel,kelas,semester,tahun_ajaran,created_at,data_json&order=created_at.desc&limit=50', {
-      method: 'GET'
+    const rows = await sbRpc('siapajar_list_history', {
+      p_token: sbSession.token || ''
     });
     cachedHistoryRows = Array.isArray(rows) ? rows : [];
     renderHistoryTable();
@@ -5593,9 +5586,9 @@ function renderHistoryTable() {
         confirmText: 'Hapus Permanen',
         onConfirm: async () => {
           try {
-            await sbFetch('/rest/v1/riwayat_perangkat_ajar?id=eq.' + encodeURIComponent(id), {
-              method: 'DELETE',
-              headers: { 'Prefer': 'return=minimal' }
+            await sbRpc('siapajar_delete_history', {
+              p_token: (sbSession && sbSession.token) || '',
+              p_id: String(id)
             });
             cachedHistoryRows = cachedHistoryRows.filter(x => x.id !== id);
             renderHistoryTable();
@@ -5632,14 +5625,9 @@ async function saveToSupabase() {
     return;
   }
   try {
-    await sbFetch('/rest/v1/perangkat_ajar_fase_a?on_conflict=owner_username', {
-      method: 'POST',
-      headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({
-        owner_username: sbSession.username,
-        data_json: state,
-        updated_at: new Date().toISOString()
-      })
+    await sbRpc('siapajar_save_data', {
+      p_token: sbSession.token || '',
+      p_data_json: state
     });
     await autoSaveHistorySnapshot('Simpan Cloud');
     showToast('Perangkat ajar & riwayat berhasil disimpan ke Supabase!');
@@ -5658,11 +5646,11 @@ async function loadFromSupabase(silentIfEmpty) {
     return;
   }
   try {
-    const rows = await sbFetch('/rest/v1/perangkat_ajar_fase_a?owner_username=eq.' + encodeURIComponent(sbSession.username) + '&select=data_json', {
-      method: 'GET'
+    const dataJson = await sbRpc('siapajar_load_data', {
+      p_token: sbSession.token || ''
     });
-    if (Array.isArray(rows) && rows.length > 0 && rows[0].data_json) {
-      state = rows[0].data_json;
+    if (dataJson && dataJson.identitas) {
+      state = dataJson;
       saveState();
       renderAll();
       showToast('Data berhasil dimuat dari Supabase Cloud!');
