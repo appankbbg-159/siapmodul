@@ -969,23 +969,25 @@ body.demo-restricted .demo-watermark {
 
 /* Rapor Kurikulum Merdeka */
 .rapor-cover {
-  border: 4px double #1e3a8a;
+  border: 4px double #000000;
   padding: 36px 28px;
   text-align: center;
+  color: #000000;
   min-height: 760px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: #fff;
+  background: #ffffff;
   margin-bottom: 18px;
 }
 .rapor-cover-box {
-  border: 2px solid #1e3a8a;
-  border-radius: 8px;
+  border: 1.5px solid #000000;
+  border-radius: 4px;
   padding: 14px 18px;
   margin: 12px auto;
   max-width: 440px;
-  background: #f8fafc;
+  background: #ffffff;
+  color: #000000;
 }
 .rapor-sign-3 {
   display: flex;
@@ -2177,12 +2179,24 @@ body.demo-restricted .demo-watermark {
       <!-- D. Pratinjau Rapor Lengkap -->
       <div id="r-preview" class="subpanel">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-          <select id="selRaporMode" style="width:auto;">
-            <option value="all">Rapor Lengkap (Sampul + Data Diri + Nilai + Ekskul/TTD)</option>
-            <option value="cover">Hanya Sampul &amp; Data Diri Siswa</option>
-            <option value="nilai">Hanya Lembar Nilai, Deskripsi &amp; Pengesahan</option>
-          </select>
-          <span class="badge badge-blue">Siap Cetak A4 / Word</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="selRaporScope" style="width:auto;">
+              <option value="individu">Individu (1 Siswa Terpilih)</option>
+              <option value="kolektif">Kolektif (Semua Siswa 1 Kelas)</option>
+            </select>
+            <select id="selRaporMode" style="width:auto;">
+              <option value="all">Rapor Lengkap (Sampul + Identitas + Nilai + Ekskul/TTD)</option>
+              <option value="cover_only">Hanya Sampul (Cover e-Rapor SD 2025.1)</option>
+              <option value="cover">Sampul + Identitas Sekolah &amp; Siswa</option>
+              <option value="nilai">Hanya Lembar Nilai, Deskripsi &amp; Pengesahan</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <input type="file" id="inpLogoRaporFile" accept="image/*" style="display:none;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnUploadLogoRapor">+ Tambah Logo Sampul</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" id="btnClearLogoRapor" style="display:none;">Hapus Logo</button>
+            <span class="badge badge-blue">Monochrome e-Rapor SD 2025.1</span>
+          </div>
         </div>
         <div id="raporPreviewArea" class="doc-sheet" style="max-width:920px;"></div>
       </div>
@@ -3733,7 +3747,9 @@ function renderPrintPreview() {
   }
 
   if (sec === 'rapor') {
-    html = buildRaporHtml('all');
+    const rMode = document.getElementById('selRaporMode') ? document.getElementById('selRaporMode').value : 'all';
+    const rScope = document.getElementById('selRaporScope') ? document.getElementById('selRaporScope').value : 'individu';
+    html = buildRaporHtml(rMode, rScope);
     document.getElementById('printArea').innerHTML = html;
     return;
   }
@@ -5806,6 +5822,7 @@ document.querySelectorAll('#raporSubtabs .subtab-btn').forEach(btn => {
 
 function renderRaporTab() {
   const ctx = getRaporContext();
+  syncLogoButtonsUI();
   document.getElementById('raporSelKelas').value = ctx.kelas;
   document.getElementById('raporSelSmt').value = ctx.smt;
 
@@ -5913,7 +5930,8 @@ function renderRaporTab() {
   document.getElementById('rpKenaikanWrap').style.display = String(ctx.smt) === '2' ? 'block' : 'none';
 
   const mode = document.getElementById('selRaporMode').value;
-  document.getElementById('raporPreviewArea').innerHTML = buildRaporHtml(mode);
+  const scope = document.getElementById('selRaporScope').value;
+  document.getElementById('raporPreviewArea').innerHTML = buildRaporHtml(mode, scope);
 }
 
 ['raporSelKelas', 'raporSelSmt', 'raporSelSiswa'].forEach(id => {
@@ -5983,15 +6001,79 @@ document.getElementById('btnRaporPullAbsen').addEventListener('click', () => {
   showToast(`Rekap absen ditarik: Sakit ${rec.s}, Izin ${rec.i}, Alpa ${rec.a} hari.`);
 });
 
-document.getElementById('selRaporMode').addEventListener('change', () => {
+function refreshRaporPreview() {
   const mode = document.getElementById('selRaporMode').value;
-  document.getElementById('raporPreviewArea').innerHTML = buildRaporHtml(mode);
+  const scope = document.getElementById('selRaporScope').value;
+  document.getElementById('raporPreviewArea').innerHTML = buildRaporHtml(mode, scope);
+}
+document.getElementById('selRaporMode').addEventListener('change', refreshRaporPreview);
+document.getElementById('selRaporScope').addEventListener('change', refreshRaporPreview);
+
+function syncLogoButtonsUI() {
+  const clearBtn = document.getElementById('btnClearLogoRapor');
+  if (clearBtn) clearBtn.style.display = (state.identitas && state.identitas.logoRapor) ? 'inline-flex' : 'none';
+}
+
+document.getElementById('btnUploadLogoRapor').addEventListener('click', () => {
+  document.getElementById('inpLogoRaporFile').click();
 });
 
-function buildRaporHtml(mode) {
+document.getElementById('inpLogoRaporFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 240;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx2d = canvas.getContext('2d');
+      ctx2d.drawImage(img, 0, 0, w, h);
+      state.identitas.logoRapor = canvas.toDataURL('image/png');
+      saveState();
+      syncLogoButtonsUI();
+      refreshRaporPreview();
+      showToast('Logo sampul rapor berhasil ditambahkan!');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+document.getElementById('btnClearLogoRapor').addEventListener('click', () => {
+  delete state.identitas.logoRapor;
+  saveState();
+  syncLogoButtonsUI();
+  refreshRaporPreview();
+  showToast('Logo sampul dikembalikan ke lambang default.');
+});
+
+
+function buildRaporHtml(mode, scope) {
   const ctx = getRaporContext();
+  if (scope === 'kolektif') {
+    const roster = getRosterForKelas(ctx.kelas);
+    const list = isDemoUser() ? roster.slice(0, 2) : roster;
+    if (!list.length) return '<p>Belum ada data siswa di kelas ini.</p>';
+    return list.map((st, idx) =>
+      (idx > 0 ? '<div class="page-break"></div>' : '') + buildSingleStudentRaporHtml(st, mode)
+    ).join('');
+  }
   const st = getStudentById(ctx.kelas, ctx.studentId);
   if (!st) return '<p>Belum ada data siswa di kelas ini.</p>';
+  return buildSingleStudentRaporHtml(st, mode);
+}
+
+function buildSingleStudentRaporHtml(st, mode) {
+  const ctx = getRaporContext();
   const rp = ensureRaporStudentData(ctx.kelas, ctx.smt, st.id);
   const id = state.identitas;
   const sekolahTxt = id.sekolah ? escapeHtml(id.sekolah) : '................................................';
@@ -6005,29 +6087,51 @@ function buildRaporHtml(mode) {
 
   let out = '';
 
-  if (mode === 'all' || mode === 'cover') {
+  if (mode === 'all' || mode === 'cover' || mode === 'cover_only') {
+    const logoHtml = id.logoRapor
+      ? `<img src="${id.logoRapor}" alt="Logo Sekolah" style="max-width:96px; max-height:96px; object-fit:contain;">`
+      : `<svg width="82" height="82" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="50,5 63,20 82,18 85,37 97,50 85,63 82,82 63,80 50,95 37,80 18,82 15,63 3,50 15,37 18,18 37,20" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="30" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+          <text x="50" y="47" text-anchor="middle" font-family="Times New Roman, serif" font-size="13" font-weight="bold" fill="#000000">TUT WURI</text>
+          <text x="50" y="61" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" font-weight="bold" fill="#000000">HANDAYANI</text>
+        </svg>`;
     out += `
       <div class="rapor-cover">
         <div>
-          <div style="font-size:11pt; letter-spacing:1.5px; font-weight:700; color:#1e3a8a; margin-bottom:10px;">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>REPUBLIK INDONESIA</div>
-          <div style="width:74px; height:74px; border-radius:50%; border:2px solid #1e3a8a; margin:14px auto; display:flex; align-items:center; justify-content:center; font-weight:800; color:#1e3a8a; font-size:12pt;">SD</div>
-          <h2 style="margin:12px 0 4px 0; font-size:16pt; text-transform:uppercase; letter-spacing:0.5px;">LAPORAN HASIL BELAJAR<br>(RAPOR)</h2>
-          <p style="margin:0; font-size:11.5pt;">SEKOLAH DASAR (SD) — KURIKULUM MERDEKA</p>
+          <div style="margin:6px auto 14px auto; width:96px; height:96px; display:flex; align-items:center; justify-content:center;">
+            ${logoHtml}
+          </div>
+          <h2 style="margin:8px 0 4px 0; font-size:17pt; color:#000000; text-transform:uppercase; letter-spacing:0.8px;">RAPOR PESERTA DIDIK</h2>
+          <p style="margin:0; font-size:13pt; font-weight:700; color:#000000;">SEKOLAH DASAR (SD)</p>
+          <p style="margin:4px 0 0 0; font-size:10.5pt; color:#000000;">Kurikulum Merdeka • Fase A (Kelas ${ctx.kelas})</p>
         </div>
         <div>
-          <div style="font-size:10.5pt; margin-bottom:4px;">Nama Peserta Didik:</div>
-          <div class="rapor-cover-box"><strong style="font-size:13pt; text-transform:uppercase;">${escapeHtml(st.nama)}</strong></div>
-          <div style="font-size:10.5pt; margin:12px 0 4px 0;">NISN / NIS:</div>
-          <div class="rapor-cover-box"><strong>${escapeHtml(st.nisn || '-')} / ${escapeHtml(st.nis || '-')}</strong></div>
+          <div style="font-size:11pt; margin-bottom:4px; color:#000000;">Nama Peserta Didik:</div>
+          <div class="rapor-cover-box"><strong style="font-size:13.5pt; text-transform:uppercase; color:#000000;">${escapeHtml(st.nama)}</strong></div>
+          <div style="font-size:11pt; margin:14px 0 4px 0; color:#000000;">NISN / NIS:</div>
+          <div class="rapor-cover-box"><strong style="font-size:12pt; color:#000000;">${escapeHtml(st.nisn || '-')} / ${escapeHtml(st.nis || '-')}</strong></div>
         </div>
         <div>
-          <p style="margin:0 0 4px 0; font-size:11.5pt; font-weight:700; text-transform:uppercase;">${sekolahTxt}</p>
-          <p style="margin:0; font-size:10.5pt;">${alamatSekolah}</p>
+          <p style="margin:0 0 4px 0; font-size:12pt; font-weight:700; color:#000000; text-transform:uppercase;">${sekolahTxt}</p>
+          <p style="margin:0 0 18px 0; font-size:10.5pt; color:#000000;">${alamatSekolah}</p>
+          <div style="font-size:11pt; letter-spacing:1px; font-weight:700; color:#000000; border-top:1.5px solid #000000; padding-top:12px;">
+            KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>REPUBLIK INDONESIA
+          </div>
         </div>
-      </div>
+      </div>`;
+  }
 
+  if (mode === 'all' || mode === 'cover') {
+    out += `
       <div class="page-break"></div>
-      <div class="doc-sec-title" style="text-align:center;">IDENTITAS PESERTA DIDIK</div>
+      <div class="doc-sec-title" style="text-align:center;">IDENTITAS SATUAN PENDIDIKAN &amp; PESERTA DIDIK</div>
+      <table class="doc-table" style="margin-bottom:12px;">
+        <tr><td style="width:34%;">Nama Sekolah</td><td><strong>${sekolahTxt}</strong></td></tr>
+        <tr><td>Alamat Sekolah</td><td>${alamatSekolah}</td></tr>
+        <tr><td>Kelas / Rombel</td><td>${rombelTxt}</td></tr>
+        <tr><td>Tahun Ajaran / Semester</td><td>${escapeHtml(id.tahun)} — Semester ${ctx.smt === '1' ? '1 (Ganjil)' : '2 (Genap)'}</td></tr>
+      </table>
       <table class="doc-table">
         <tr><td style="width:34%;">1. Nama Peserta Didik</td><td><strong>${escapeHtml(st.nama)}</strong></td></tr>
         <tr><td>2. NISN / NIS</td><td>${escapeHtml(st.nisn || '-')} / ${escapeHtml(st.nis || '-')}</td></tr>
@@ -6179,8 +6283,8 @@ document.getElementById('btnRaporWord').addEventListener('click', () => {
 <style>
 @page { size: 21cm 29.7cm; margin: 1.8cm; }
 body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #000; line-height: 1.38; }
-.rapor-cover { border: 4px double #1e3a8a; padding: 30px 24px; text-align: center; }
-.rapor-cover-box { border: 1.5px solid #1e3a8a; padding: 10px 14px; margin: 8px auto; width: 70%; }
+.rapor-cover { border: 4px double #000000; padding: 30px 24px; text-align: center; color: #000000; }
+.rapor-cover-box { border: 1.5px solid #000000; padding: 10px 14px; margin: 8px auto; width: 70%; color: #000000; }
 .doc-sec-title { font-size: 11.5pt; font-weight: bold; text-transform: uppercase; background: #f1f5f9; padding: 5px 8px; border-left: 4px solid #1e40af; margin: 12px 0 8px 0; }
 table.doc-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; font-size: 10.5pt; }
 table.doc-table th, table.doc-table td { border: 1px solid #334155; padding: 5px 7px; vertical-align: top; text-align: left; }
@@ -6193,9 +6297,11 @@ table.doc-table th { background: #e2e8f0; font-weight: bold; }
   const a = document.createElement('a');
   const ctx = getRaporContext();
   const st = getStudentById(ctx.kelas, ctx.studentId);
-  const sName = (st ? st.nama : 'siswa').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const rScope = document.getElementById('selRaporScope') ? document.getElementById('selRaporScope').value : 'individu';
+  const rMode = document.getElementById('selRaporMode') ? document.getElementById('selRaporMode').value : 'all';
+  const sName = rScope === 'kolektif' ? 'kolektif-semua-siswa' : (st ? st.nama : 'siswa').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   a.href = url;
-  a.download = `rapor-fase-a-${sName}-kls${ctx.kelas}-smt${ctx.smt}.doc`;
+  a.download = `rapor-${rMode}-${sName}-kls${ctx.kelas}-smt${ctx.smt}.doc`;
   a.click();
   URL.revokeObjectURL(url);
   showToast('Rapor Word (.doc) berhasil diunduh!');
