@@ -681,3 +681,15 @@ const LIBUR_SKB_2027 = {
   '2027-12-25': { jenis: 'Libur Nasional', ket: 'Kelahiran Yesus Kristus (Natal)' },
   '2027-12-26': { jenis: 'Libur Nasional', ket: 'Isra Mikraj Nabi Muhammad saw. 1449 H' }
 };
+
+// ============================================================
+// DATA RAPOR KURIKULUM MERDEKA FASE A
+// ============================================================
+const RAPOR_MAPEL_ORDER = ['pai', 'pancasila', 'bindo', 'mtk', 'pjok', 'senirupa'];
+
+const AGAMA_LIST = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+
+const RAPOR_EKSKUL_DEFAULT = [
+  { kegiatan: 'Pendidikan Kepramukaan', predikat: 'Baik', keterangan: 'Aktif mengikuti kegiatan latihan rutin dan menunjukkan sikap kerja sama.' },
+  { kegiatan: 'Seni / Olahraga / Mengaji', predikat: 'Baik', keterangan: 'Berpartisipasi dengan gembira dan percaya diri.' }
+];
