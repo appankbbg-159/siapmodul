@@ -1,5 +1,6 @@
 /* SiapAjar Fase A - data.js
-   Berisi semua data/konfigurasi. Logika aplikasi ada di index.html. */
+   Berisi semua data/konfigurasi. Tampilan dan logika ada di index.html.
+   Kalau file ini diubah, naikkan angka ?v= pada pemanggilnya di index.html. */
 'use strict';
 
 // ============================================================
@@ -150,9 +151,9 @@ const PRESETS = {
     ],
     tps: [
       { id: 'tp1', kode: 'PP-1.1', elemen: 'Pancasila', kelas: '1', smt: '1', jp: 12, materi: 'Simbol Sila Pancasila', rumusan: 'Mengenal 5 simbol sila Pancasila pada Garuda Pancasila dan menghubungkannya dengan contoh sikap baik di rumah.', prasyarat: true, dimensi: ['Keimanan & Ketakwaan terhadap Tuhan YME', 'Kewargaan'] },
-      { id: 'tp2', kode: 'PP-1.2', elemen: 'UUD NRI Tahun 1945', kelas: '1', smt: '2', jp: 12, materi: 'Aturan di Rumah & Sekolah', rumusan: 'Mengidentifikasi aturan sederhana di rumah dan kelas serta mempraktikkan sikap patuh aturan dengan gembira.', prasyarat: true, dimensi: ['Kemandirian', 'Kolaborasi'] },
+      { id: 'tp2', kode: 'PP-1.2', elemen: 'Undang-Undang Dasar Negara Republik Indonesia Tahun 1945', kelas: '1', smt: '2', jp: 12, materi: 'Aturan di Rumah & Sekolah', rumusan: 'Mengidentifikasi aturan sederhana di rumah dan kelas serta mempraktikkan sikap patuh aturan dengan gembira.', prasyarat: true, dimensi: ['Kemandirian', 'Kolaborasi'] },
       { id: 'tp3', kode: 'PP-2.1', elemen: 'Bhinneka Tunggal Ika', kelas: '2', smt: '1', jp: 12, materi: 'Keberagaman Teman di Sekolah', rumusan: 'Mengidentifikasi perbedaan hobi, ciri fisik, dan kebiasaan teman serta menunjukkan sikap saling menghargai.', prasyarat: false, dimensi: ['Kewargaan', 'Komunikasi'] },
-      { id: 'tp4', kode: 'PP-2.2', elemen: 'NKRI', kelas: '2', smt: '2', jp: 12, materi: 'Menjaga Lingkungan Sekolah', rumusan: 'Menceritakan karakteristik lingkungan sekolah dan mempraktikkan kerja bakti menjaga kebersihan kelas.', prasyarat: false, dimensi: ['Kolaborasi', 'Kewargaan', 'Kesehatan'] }
+      { id: 'tp4', kode: 'PP-2.2', elemen: 'Negara Kesatuan Republik Indonesia', kelas: '2', smt: '2', jp: 12, materi: 'Menjaga Lingkungan Sekolah', rumusan: 'Menceritakan karakteristik lingkungan sekolah dan mempraktikkan kerja bakti menjaga kebersihan kelas.', prasyarat: false, dimensi: ['Kolaborasi', 'Kewargaan', 'Kesehatan'] }
     ],
     kktp: [
       { indikator: 'Menyebutkan simbol sila Pancasila dan contoh penerapannya', dasar: 'Mampu menunjuk gambar bintang/rantai dengan bantuan isyarat guru', cukup: 'Mampu memasangkan 3–4 simbol Pancasila dengan bunyi silanya', baik: 'Mampu menyebutkan 5 simbol Pancasila dan 1 contoh sikap di rumah', mahir: 'Mampu menceritakan pengalaman pribadi menerapkan nilai Pancasila' }
@@ -641,7 +642,7 @@ const GAME_BANK = {
 };
 
 // ============================================================
-// DATA KALENDER: JP/MINGGU & LIBUR SKB 3 MENTERI 2027
+// DATA KALENDER: JP/MINGGU & LIBUR NASIONAL
 // ============================================================
 const PERMEN_JP_MINGGU = {
   bindo: { '1': 7, '2': 8 },
@@ -652,8 +653,14 @@ const PERMEN_JP_MINGGU = {
   pai: { '1': 3, '2': 3 }
 };
 
-// SKB 3 Menteri Nomor 1205/2026, Nomor 3/2026, Nomor 2/2026 (Resmi Setneg RI)
-const LIBUR_SKB_2027 = {
+// Hari libur nasional dan cuti bersama. Tambahkan daftar tahun berikutnya di sini setelah SKB terbit.
+const LIBUR_NASIONAL = {
+  // 2026 (semester 1): SKB 3 Menteri No. 1497/2025, 2/2025, 5/2025
+  '2026-08-17': { jenis: 'Libur Nasional', ket: 'Proklamasi Kemerdekaan RI' },
+  '2026-08-25': { jenis: 'Libur Nasional', ket: 'Maulid Nabi Muhammad saw.' },
+  '2026-12-24': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Kelahiran Yesus Kristus' },
+  '2026-12-25': { jenis: 'Libur Nasional', ket: 'Kelahiran Yesus Kristus (Natal)' },
+  // 2027: SKB 3 Menteri No. 1205/2026, 3/2026, 2/2026
   '2027-01-01': { jenis: 'Libur Nasional', ket: 'Tahun Baru 2027 Masehi' },
   '2027-01-05': { jenis: 'Libur Nasional', ket: 'Isra Mikraj Nabi Muhammad saw. 1448 H' },
   '2027-02-05': { jenis: 'Cuti Bersama', ket: 'Cuti Bersama Tahun Baru Imlek 2578' },
@@ -688,8 +695,3 @@ const LIBUR_SKB_2027 = {
 const RAPOR_MAPEL_ORDER = ['pai', 'pancasila', 'bindo', 'mtk', 'pjok', 'senirupa'];
 
 const AGAMA_LIST = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
-
-const RAPOR_EKSKUL_DEFAULT = [
-  { kegiatan: 'Pendidikan Kepramukaan', predikat: 'Baik', keterangan: 'Aktif mengikuti kegiatan latihan rutin dan menunjukkan sikap kerja sama.' },
-  { kegiatan: 'Seni / Olahraga / Mengaji', predikat: 'Baik', keterangan: 'Berpartisipasi dengan gembira dan percaya diri.' }
-];

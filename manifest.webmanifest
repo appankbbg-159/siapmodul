@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "SiapAjar SD Fase A",
+  "short_name": "SiapAjar",
+  "description": "Perangkat ajar, penilaian, absen, dan rapor kelas 1 dan 2 SD",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1eeee",
+  "theme_color": "#8e434b",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
